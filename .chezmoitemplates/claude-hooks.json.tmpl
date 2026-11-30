@@ -47,6 +47,18 @@
       ]
     }
   ],
+  "PostToolUse": [
+    {
+      "matcher": "Bash",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "~/.claude/hooks/pr-body-review-reminder.sh",
+          "timeout": 15
+        }
+      ]
+    }
+  ],
   "Stop": [
     {
       "hooks": [
