@@ -23,6 +23,14 @@ terminal:
   container_persistent: true
   docker_mount_cwd_to_workspace: false
   lifetime_seconds: 300
+  client_env_passthrough:
+    - ORCA_AGENT_PANE
+    - ORCA_AGENT_LAUNCH
+    - ORCA_TAB_ID
+    - ORCA_WORKTREE_ID
+    - ORCA_AGENT_HOOK_ENDPOINT
+    - ORCA_AGENT_HOOK_ENV
+    - ORCA_AGENT_HOOK_VERSION
 web:
   backend: firecrawl
   use_gateway: true
@@ -115,7 +123,7 @@ updates:
   pre_update_backup: false
   backup_keep: 5
   non_interactive_local_changes: stash
-_config_version: 37
+_config_version: 53
 session_reset:
   mode: none
   idle_minutes: 1440

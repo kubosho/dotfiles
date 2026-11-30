@@ -5,8 +5,11 @@ plus the hook groups that Orca already installed in the destination file.
 */ -}}
 {{- $hooks := includeTemplate "claude-hooks.json.tmpl" . | fromJson -}}
 {{- $dest := joinPath .chezmoi.homeDir ".claude/settings.json" -}}
+{{- $existingHooksJSON := "" -}}
 {{- if stat $dest -}}
-{{-   range $event, $groups := (include $dest | fromJson).hooks -}}
+{{-   $existingSettings := include $dest -}}
+{{-   $existingHooksJSON = regexFind `(?ms)^  "hooks": \{.*?^  \},` $existingSettings | trimPrefix `  "hooks": ` | trimSuffix "," -}}
+{{-   range $event, $groups := ($existingSettings | fromJson).hooks -}}
 {{-     range $group := $groups -}}
 {{-       $isOrca := false -}}
 {{-       range $group.hooks -}}
@@ -20,6 +23,10 @@ plus the hook groups that Orca already installed in the destination file.
 {{-       end -}}
 {{-     end -}}
 {{-   end -}}
+{{- end -}}
+{{- $hooksJSON := $hooks | toPrettyJson | replace "\n" "\n  " -}}
+{{- if and $existingHooksJSON (eq ($existingHooksJSON | fromJson | toJson) ($hooks | toJson)) -}}
+{{-   $hooksJSON = $existingHooksJSON -}}
 {{- end -}}
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
@@ -102,7 +109,7 @@ plus the hook groups that Orca already installed in the destination file.
     ],
     "defaultMode": "auto"
   },
-  "hooks": {{ $hooks | toPrettyJson | replace "\n" "\n  " }},
+  "hooks": {{ $hooksJSON }},
   "statusLine": {
     "type": "command",
     "command": "~/.claude/statusline-command.sh"
@@ -124,7 +131,8 @@ plus the hook groups that Orca already installed in the destination file.
     "i-have-adhd@i-have-adhd": true,
     "explainer@explainer": true,
     "cache-tools@claude-code-cache-tools": true,
-    "spec-driven-development@kubosho-skills": true
+    "spec-driven-development@kubosho-skills": true,
+    "pstack@cursor-plugins": true
   },
   "extraKnownMarketplaces": {
     "kubosho-skills": {
@@ -161,6 +169,12 @@ plus the hook groups that Orca already installed in the destination file.
       "source": {
         "source": "github",
         "repo": "Sigsiguma/claude-code-cache-tools"
+      }
+    },
+    "cursor-plugins": {
+      "source": {
+        "source": "github",
+        "repo": "cursor/plugins"
       }
     }
   },
@@ -238,7 +252,7 @@ plus the hook groups that Orca already installed in the destination file.
   },
   "autoUpdatesChannel": "latest",
   "tui": "fullscreen",
-  "theme": "light",
+  "theme": "custom:orca",
   "agentPushNotifEnabled": true,
   "skipAutoPermissionPrompt": true,
   "autoMode": {
