@@ -14,6 +14,14 @@ Agent skills deployed to `~/.agents/skills/` by chezmoi. Each directory holds a 
 | [task-register](task-register/SKILL.md) | Creates a draft task file in Obsidian's `91_Tasks/Lists` from a description, for work to park instead of doing now. |
 | [pr-screenshot](pr-screenshot/SKILL.md) | Checks UI changes on the actual screen, takes a screenshot per state, and attaches them to the PR with `gh --attach`. |
 
+## Version control
+
+| Skill | Description |
+| --- | --- |
+| [jj-start-task](jj-start-task/SKILL.md) | Starts a task in a jj repository with `jj new <base>`, after resolving undescribed changes left in the working copy. |
+| [commit-message](commit-message/SKILL.md) | Splits changes into commits with one logical context each and writes `type: summary` messages in the language of recent history. |
+| [jj-rewrite](jj-rewrite/SKILL.md) | Checks after `jj squash` and other rewrites that bookmarks are still attached, and reattaches them if not. |
+
 ## Review and writing
 
 | Skill | Description |
