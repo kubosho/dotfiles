@@ -14,6 +14,14 @@ chezmoi で `~/.agents/skills/` に配置するエージェント用の skill。
 | [task-register](task-register/SKILL.md) | 説明文から、Obsidian の `91_Tasks/Lists` にタスクファイルの下書きを作る。今すぐ着手せず記録しておきたい作業に使う。 |
 | [pr-screenshot](pr-screenshot/SKILL.md) | UI の変更を実際の画面で確認し、状態ごとにスクリーンショットを撮って `gh --attach` で PR に添付する。 |
 
+## バージョン管理
+
+| Skill | 説明 |
+| --- | --- |
+| [jj-start-task](jj-start-task/SKILL.md) | jj のリポジトリで、作業コピーに残っている説明の無い変更を片付けてから、`jj new <base>` でタスクを始める。 |
+| [commit-message](commit-message/SKILL.md) | 変更を1つの文脈ごとのコミットに分け、直近の履歴と同じ言語で `type: summary` 形式のメッセージを書く。 |
+| [jj-rewrite](jj-rewrite/SKILL.md) | `jj squash` などで履歴を書き換えたあとに bookmark が付いたままかを確かめ、外れていれば付け直す。 |
+
 ## レビューと文章
 
 | Skill | 説明 |
