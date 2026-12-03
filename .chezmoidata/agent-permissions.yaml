@@ -9,3 +9,63 @@ agentWritePaths:
 agentReadOnlyPaths:
   - .cache/.bun
   - .cache/codex-runtimes
+
+# These run outside the sandbox because the sandbox blocks the Orca socket.
+# `orchestration check` is left out because it marks messages handled by
+# default. `host name` is left out because `--name` sets the runtime name.
+orcaReadOnlyCommands:
+  - agent hooks status
+  - agent installed
+  - agent list
+  - agent read
+  - agent show
+  - agent-context
+  - automations list
+  - automations runs
+  - automations show
+  - bot list
+  - environment list
+  - environment show
+  - host list
+  - orchestration dispatch-show
+  - orchestration gate-list
+  - orchestration inbox
+  - orchestration request-show
+  - orchestration run-current
+  - orchestration run-list
+  - orchestration run-show
+  - orchestration task-list
+  - orchestration worker-list
+  - orchestration worker-read
+  - orchestration worker-show
+  - plugin list
+  - ports
+  - project list
+  - project setups
+  - reference find
+  - reference list
+  - repo list
+  - repo search-refs
+  - repo show
+  - search
+  - skills get
+  - skills installed
+  - skills list
+  - status
+  - tab current
+  - tab list
+  - terminal list
+  - terminal read
+  - terminal show
+  - terminal wait
+  - workspace cleanup preview
+  - workspace cleanup report
+  - worktree current
+  - worktree list
+  - worktree ps
+  - worktree show
+
+# Permission rules match the command text, so each spelling of the orca command is listed.
+orcaExecutables:
+  - orca
+  - /Applications/Orca.app/Contents/Resources/bin/orca
