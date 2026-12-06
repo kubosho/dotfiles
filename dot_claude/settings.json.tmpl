@@ -71,9 +71,12 @@ plus the hook groups that Orca already installed in the destination file.
       "Bash(jj show:*)",
       "Bash(jj status:*)",
       "Bash(jj version:*)",
-{{- range $exe := $.orcaExecutables }}
+{{- range $exe := list "orca" $.orcaAbsolutePath }}
 {{-   range $.orcaReadOnlyCommands }}
       "Bash({{ $exe }} {{ . }} *)",
+{{-   end }}
+{{-   range $.orcaReadOnlyExactCommands }}
+      "Bash({{ $exe }} {{ . }})",
 {{-   end }}
 {{- end }}
       "WebFetch(domain:caniuse.com)",
@@ -242,9 +245,12 @@ plus the hook groups that Orca already installed in the destination file.
       "herdr:*",
       "jj:*",
       "mani:*"
-{{- range $exe := $.orcaExecutables }}
+{{- range $exe := list "orca" $.orcaAbsolutePath }}
 {{-   range $.orcaReadOnlyCommands }},
       "{{ $exe }} {{ . }} *"
+{{-   end }}
+{{-   range $.orcaReadOnlyExactCommands }},
+      "{{ $exe }} {{ . }}"
 {{-   end }}
 {{- end }}
     ]

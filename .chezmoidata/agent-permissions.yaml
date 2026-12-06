@@ -1,18 +1,12 @@
-# Paths are relative to the home directory.
 agentWritePaths:
   - .cache
   - .local/share/obsidian/personal/90_Journal/AI_diary
   - .local/share/obsidian/personal/91_Tasks
 
-# These hold code that runs later. .cache/.bun/bin is on PATH.
-# .cache/codex-runtimes holds plugin code that Codex loads.
 agentReadOnlyPaths:
   - .cache/.bun
   - .cache/codex-runtimes
 
-# These run outside the sandbox because the sandbox blocks the Orca socket.
-# `orchestration check` is left out because it marks messages handled by
-# default. `host name` is left out because `--name` sets the runtime name.
 orcaReadOnlyCommands:
   - agent hooks status
   - agent installed
@@ -23,10 +17,20 @@ orcaReadOnlyCommands:
   - automations list
   - automations runs
   - automations show
+  - bot chats
+  - bot item list
+  - bot item show
   - bot list
+  - bot work list
   - environment list
   - environment show
   - host list
+  - linear issue
+  - linear list
+  - linear list-issues
+  - linear project list
+  - linear search
+  - linear team list
   - orchestration dispatch-show
   - orchestration gate-list
   - orchestration inbox
@@ -65,7 +69,8 @@ orcaReadOnlyCommands:
   - worktree ps
   - worktree show
 
-# Permission rules match the command text, so each spelling of the orca command is listed.
-orcaExecutables:
-  - orca
-  - /Applications/Orca.app/Contents/Resources/bin/orca
+orcaReadOnlyExactCommands:
+  - bot connectors
+  - bot connectors --json
+
+orcaAbsolutePath: /Applications/Orca.app/Contents/Resources/bin/orca
