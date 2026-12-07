@@ -202,6 +202,7 @@ plus the hook groups that Orca already installed in the destination file.
       ],
       "allowUnixSockets": [
         "{{ joinPath $.chezmoi.homeDir ".config/herdr/herdr.sock" }}",
+        "{{ joinPath $.chezmoi.homeDir "Library/Application Support/rex/server.sock" }}",
         "{{ joinPath $.chezmoi.homeDir "Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data/socket.ssh" }}"
       ],
       "allowLocalBinding": true
