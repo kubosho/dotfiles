@@ -8,7 +8,7 @@ plus the hook groups that Orca already installed in the destination file.
 {{- $existingHooksJSON := "" -}}
 {{- if stat $dest -}}
 {{-   $existingSettings := include $dest -}}
-{{-   $existingHooksJSON = regexFind `(?ms)^  "hooks": \{.*?^  \},` $existingSettings | trimPrefix `  "hooks": ` | trimSuffix "," -}}
+{{-   $existingHooksJSON = regexFind `(?ms)^  "hooks": \{.*?^  \}\s*,` $existingSettings | trimPrefix `  "hooks": ` | trimSuffix "," | trim -}}
 {{-   range $event, $groups := ($existingSettings | fromJson).hooks -}}
 {{-     range $group := $groups -}}
 {{-       $isOrca := false -}}
