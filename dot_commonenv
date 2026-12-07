@@ -14,50 +14,6 @@ export XDG_DATA_HOME="${HOME}/.local/share"
 export XDG_STATE_HOME="${HOME}/.local/state"
 
 # ------------------------------
-# PATH
-# ------------------------------
-# Priority (highest to lowest):
-#   1. mise shims - global and project-specific tool versions
-#   2. Runtime (bun)
-#   3. Platform package manager (Homebrew, Snapcraft)
-#   4. User bins (XDG_BIN_HOME, XDG_DATA_HOME/bin, ~/bin)
-#   5. System paths
-
-# Base
-export PATH="${XDG_BIN_HOME}:${XDG_DATA_HOME}/bin:${HOME}/bin:/usr/local/bin:/usr/local/sbin:/usr/bin:/usr/sbin:/bin:/sbin"
-
-# for macOS
-if [ "$(uname)" = "Darwin" ]; then
-  export PATH="/opt/homebrew/sbin:/opt/homebrew/bin:${PATH}"
-fi
-
-# for WSL
-if [ -f /proc/version ]; then
-  if grep -qEi "(WSL)" /proc/version; then
-    export PATH="${WINDOWS_OPENSSH_PATH}:${WINDOWS_PWSH_PATH}:${WINDOWS_SYSTEM_PATH}:${WINDOWS_PATH}:${WINDOWS_CURSOR_PATH}:${WINDOWS_VSCODE_PATH}:${PATH}"
-
-    export BROWSER="/mnt/c/Program Files/Google/Chrome/Application/chrome.exe"
-
-    # Homebrew on WSL
-    eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
-  fi
-fi
-
-# Antigravity
-export PATH="${HOME}/.antigravity/antigravity/bin:$PATH"
-
-# Snapcraft
-if [ -d "/snap/bin" ]; then
-  export PATH="/snap/bin:${PATH}"
-fi
-
-# Runtime
-export PATH="${XDG_CACHE_HOME}/.bun/bin:${PATH}"
-
-# mise shims
-export PATH="${XDG_DATA_HOME}/mise/shims:${PATH}"
-
-# ------------------------------
 # WSL Configuration
 # ------------------------------
 if [ -f /proc/version ]; then
@@ -70,8 +26,83 @@ if [ -f /proc/version ]; then
     export WINDOWS_HOME="/mnt/c/Users/${USER}"
     export WINDOWS_CURSOR_PATH="${WINDOWS_HOME}/AppData/Local/Programs/cursor/resources/app/bin/cursor"
     export WINDOWS_VSCODE_PATH="${WINDOWS_HOME}/AppData/Local/Programs/Microsoft\ VS\ Code/bin"
+
+    export BROWSER="/mnt/c/Program Files/Google/Chrome/Application/chrome.exe"
+
+    # Homebrew on WSL. Kept for HOMEBREW_* and MANPATH. __setup_path decides
+    # where its bin directories go in PATH.
+    eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
   fi
 fi
+
+# ------------------------------
+# PATH
+# ------------------------------
+# The only place that decides PATH order. The order matches what a macOS login
+# shell had before: entries in `prepend` go before the system paths that
+# /etc/zprofile's path_helper adds from /etc/paths and /etc/paths.d, and entries
+# in `append` go after them. Directories already in PATH keep their first
+# position, so the system paths are never dropped.
+#
+# Called here while .zshenv reads this file, so that commands below (gh) resolve,
+# and again from .zprofile, because path_helper reorders PATH in between.
+__setup_path() {
+  typeset -gU path
+
+  local -a prepend append
+  local is_wsl=0
+  [ -f /proc/version ] && grep -qEi "(WSL)" /proc/version && is_wsl=1
+
+  # Rex puts REX_BIN_DIR first when it opens a terminal, and startup files must
+  # not push it back.
+  [ -n "$REX_BIN_DIR" ] && prepend+=("$REX_BIN_DIR")
+
+  prepend+=("${XDG_DATA_HOME}/mise/shims")
+
+  if [[ "$OSTYPE" == darwin* ]]; then
+    prepend+=(/opt/homebrew/sbin /opt/homebrew/bin)
+  fi
+
+  if (( is_wsl )); then
+    prepend+=(/home/linuxbrew/.linuxbrew/bin /home/linuxbrew/.linuxbrew/sbin)
+  fi
+
+  append+=(
+    /nix/var/nix/profiles/default/bin
+    "${XDG_CACHE_HOME}/.bun/bin"
+  )
+
+  [ -d /snap/bin ] && append+=(/snap/bin)
+
+  append+=("${HOME}/.antigravity/antigravity/bin")
+
+  if (( is_wsl )); then
+    append+=(
+      "$WINDOWS_OPENSSH_PATH"
+      "$WINDOWS_PWSH_PATH"
+      "$WINDOWS_SYSTEM_PATH"
+      "$WINDOWS_PATH"
+      "$WINDOWS_CURSOR_PATH"
+      "$WINDOWS_VSCODE_PATH"
+    )
+  fi
+
+  append+=(
+    "$XDG_BIN_HOME"
+    "${XDG_DATA_HOME}/bin"
+    "${HOME}/bin"
+    /usr/local/bin
+    /usr/local/sbin
+    /usr/bin
+    /usr/sbin
+    /bin
+    /sbin
+    "${HOME}/.docker/bin"
+  )
+
+  path=("${prepend[@]}" "${path[@]}" "${append[@]}")
+}
+__setup_path
 
 # ------------------------------
 # Keychain on WSL

@@ -86,7 +86,3 @@ bindkey '^N' down-line-or-search
 # Google Cloud
 if [ -f "${XDG_BIN_HOME}/google-cloud-sdk/path.zsh.inc" ]; then . "${XDG_BIN_HOME}/google-cloud-sdk/path.zsh.inc"; fi
 if [ -f "${XDG_BIN_HOME}/google-cloud-sdk/completion.zsh.inc" ]; then . "${XDG_BIN_HOME}/google-cloud-sdk/completion.zsh.inc"; fi
-
-if [ -n "$REX_BIN_DIR" ]; then
-  export PATH="$REX_BIN_DIR:$PATH"
-fi
