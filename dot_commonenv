@@ -67,10 +67,7 @@ __setup_path() {
     prepend+=(/home/linuxbrew/.linuxbrew/bin /home/linuxbrew/.linuxbrew/sbin)
   fi
 
-  append+=(
-    /nix/var/nix/profiles/default/bin
-    "${XDG_CACHE_HOME}/.bun/bin"
-  )
+  append+=("${XDG_CACHE_HOME}/.bun/bin")
 
   [ -d /snap/bin ] && append+=(/snap/bin)
 
