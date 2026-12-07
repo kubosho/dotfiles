@@ -18,6 +18,7 @@ if not isinstance(text, str) or not text.strip():
 def strip_code_and_quotes(text):
     text = re.sub(r"```.*?```", "\n", text, flags=re.S)
     text = re.sub(r"`[^`\n]*`", " ", text)
+    text = re.sub(r"「[^」]*」", "", text)
     return re.sub(r"^\s*>.*$", "", text, flags=re.M)
 
 prose = strip_code_and_quotes(text)
@@ -27,7 +28,7 @@ unverified = re.compile(
     r"|確認していな|確認してな|確認していません"
     r"|検証していな|検証していません"
     r"|未確認|未検証"
-    r"|推測(?!では|じゃ|ではな|せず)"
+    r"|推測(?!じゃ|せず)"
     r"|unverified|not verified|haven.t (?:verified|checked)|didn.t (?:verify|check)",
     re.I,
 )
@@ -37,11 +38,17 @@ cannot_check = re.compile(
     r"|cannot (?:verify|check)|can.t (?:verify|check)|no way to (?:verify|check)",
     re.I,
 )
+negated = re.compile(r"[^、,]{0,6}?ではな")
+
+def claims_unverified(sentence):
+    return any(
+        not negated.match(sentence, m.end())
+        for m in unverified.finditer(sentence)
+    )
 
 hits = []
 for sentence in re.split(r"[。！？!?\n]+", prose):
-    match = unverified.search(sentence)
-    if match and not cannot_check.search(sentence):
+    if claims_unverified(sentence) and not cannot_check.search(sentence):
         hits.append(sentence.strip())
 
 if hits:
