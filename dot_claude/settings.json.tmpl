@@ -24,7 +24,7 @@ plus the hook groups that Orca already installed in the destination file.
 {{-     end -}}
 {{-   end -}}
 {{- end -}}
-{{- $hooksJSON := $hooks | toPrettyJson | replace "\n" "\n  " -}}
+{{- $hooksJSON := $hooks | toPrettyJson | trim | replace "\n" "\n  " -}}
 {{- if and $existingHooksJSON (eq ($existingHooksJSON | fromJson | toJson) ($hooks | toJson)) -}}
 {{-   $hooksJSON = $existingHooksJSON -}}
 {{- end -}}
