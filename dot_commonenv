@@ -111,9 +111,10 @@ if [ -f /proc/version ]; then
 fi
 
 # ------------------------------
-# GitHub Token
+# npm auth token for GitHub Packages
 # ------------------------------
-export GITHUB_TOKEN=$(gh auth token)
+# Not GITHUB_TOKEN: gh refuses `gh auth switch` while that is in the environment.
+export NPM_AUTH_TOKEN=$(gh auth token)
 
 # ------------------------------
 # 1Password CLI
