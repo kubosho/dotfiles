@@ -98,16 +98,6 @@ plus the hook groups that Orca already installed in the destination file.
 {{- range $.agentReadOnlyPaths }}
       "Edit({{ joinPath $.chezmoi.homeDir . }}/**)",
 {{- end }}
-      "NotebookEdit",
-      "Bash(git clean:*)",
-      "Bash(git filter-branch:*)",
-      "Bash(git filter-repo:*)",
-      "Bash(git gc:*)",
-      "Bash(git merge:*)",
-      "Bash(git reset:*)",
-      "Bash(git rm:*)",
-      "Bash(jj file untrack:*)",
-      "Bash(jj git push:*)",
       "Bash(npm publish)",
       "Bash(rm -rf:*)",
       "Bash(sudo:*)"
