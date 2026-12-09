@@ -1,0 +1,6 @@
+{
+  "name": "cache-statusline",
+  "version": "0.1.0",
+  "description": "プロンプトキャッシュの残り時間と次の送信コストをステータスラインに表示する",
+  "types": "./types/index.d.ts"
+}
