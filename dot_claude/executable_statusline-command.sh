@@ -12,17 +12,27 @@ ansi_rgb() {
   printf "\033[38;2;%d;%d;%dm%s\033[0m" "$1" "$2" "$3" "$4"
 }
 
-# Palette
-GREEN_R=151;  GREEN_G=201;  GREEN_B=195   # #97C9C3
-YELLOW_R=229; YELLOW_G=192; YELLOW_B=123  # #E5C07B
-RED_R=224;    RED_G=108;    RED_B=117     # #E06C75
-GRAY_R=123;   GRAY_G=143;   GRAY_B=150    # #7B8F96
+# The cache-statusline mod reads the same palette for the row it adds below these.
+PALETTE="${HOME}/.claude/statusline-palette.json"
+palette() {
+  jq -r "$1 | if type == \"array\" then map(tostring) | join(\" \") else . end" "$PALETTE"
+}
+
+read -r GREEN_R GREEN_G GREEN_B <<< "$(palette .colors.green)"
+read -r YELLOW_R YELLOW_G YELLOW_B <<< "$(palette .colors.yellow)"
+read -r RED_R RED_G RED_B <<< "$(palette .colors.red)"
+read -r GRAY_R GRAY_G GRAY_B <<< "$(palette .colors.gray)"
+read -r GOLD_R GOLD_G GOLD_B <<< "$(palette .colors.gold)"
+read -r MODEL_R MODEL_G MODEL_B <<< "$(palette .colors.model)"
+WARN_PCT="$(palette .thresholds.warn)"
+CRITICAL_PCT="$(palette .thresholds.critical)"
+BAR_CELLS="$(palette .barCells)"
 
 color_for_pct() {
   local pct="$1"
-  if   (( pct < 50 )); then echo "$GREEN_R $GREEN_G $GREEN_B"
-  elif (( pct < 80 )); then echo "$YELLOW_R $YELLOW_G $YELLOW_B"
-  else                      echo "$RED_R $RED_G $RED_B"
+  if   (( pct < WARN_PCT ));     then echo "$GREEN_R $GREEN_G $GREEN_B"
+  elif (( pct < CRITICAL_PCT )); then echo "$YELLOW_R $YELLOW_G $YELLOW_B"
+  else                               echo "$RED_R $RED_G $RED_B"
   fi
 }
 
@@ -51,7 +61,7 @@ colored_bar() {
   printf '%s' "$bar"
 }
 
-SEP="$(ansi_rgb $GRAY_R $GRAY_G $GRAY_B " │ ")"
+SEP="$(ansi_rgb $GRAY_R $GRAY_G $GRAY_B "$(palette .separator)")"
 
 # --------------------------------------------------------------------------
 # Read stdin JSON
@@ -89,9 +99,9 @@ else
 fi
 cost_str="$(printf '$%.2f' "$total_cost")"
 
-model_display_colored="$(ansi_rgb 217 119 87 "🤖 ${model_display}") $(ansi_rgb $GRAY_R $GRAY_G $GRAY_B "🧠 ${effort}")"
+model_display_colored="$(ansi_rgb $MODEL_R $MODEL_G $MODEL_B "🤖 ${model_display}") $(ansi_rgb $GRAY_R $GRAY_G $GRAY_B "🧠 ${effort}")"
 ctx_display="$(ansi_rgb $GRAY_R $GRAY_G $GRAY_B "📊 ")$(colored_bar "$ctx_pct" 10) $(colored_pct "$ctx_pct")"
-cost_display="$(ansi_rgb 255 215 0 "💰 ${cost_str}")"  # #FFD700 gold
+cost_display="$(ansi_rgb $GOLD_R $GOLD_G $GOLD_B "💰 ${cost_str}")"
 
 LINE1="${model_display_colored}${SEP}${ctx_display}${SEP}${cost_display}"
 
@@ -126,7 +136,7 @@ rl_window() {
   if [[ -z "$pct" ]]; then
     printf '%s %s %s' \
       "$(ansi_rgb $GRAY_R $GRAY_G $GRAY_B "${label}:")" \
-      "$(colored_bar 0 8)" \
+      "$(colored_bar 0 "$BAR_CELLS")" \
       "$(ansi_rgb $GRAY_R $GRAY_G $GRAY_B "--%")"
     return
   fi
@@ -134,7 +144,7 @@ rl_window() {
   color="$(color_for_pct "$rounded")"
   printf '%s %s %s' \
     "$(ansi_rgb ${color} "${label}:")" \
-    "$(colored_bar "$rounded" 8)" \
+    "$(colored_bar "$rounded" "$BAR_CELLS")" \
     "$(ansi_rgb ${color} "${rounded}%")"
 }
 

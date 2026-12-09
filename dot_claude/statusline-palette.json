@@ -1,0 +1,13 @@
+{
+  "colors": {
+    "green": [151, 201, 195],
+    "yellow": [229, 192, 123],
+    "red": [224, 108, 117],
+    "gray": [123, 143, 150],
+    "gold": [255, 215, 0],
+    "model": [217, 119, 87]
+  },
+  "thresholds": { "warn": 50, "critical": 80 },
+  "barCells": 8,
+  "separator": " │ "
+}
