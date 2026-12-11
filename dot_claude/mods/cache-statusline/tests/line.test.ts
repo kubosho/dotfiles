@@ -9,11 +9,12 @@ const SECOND = 1000;
 const MINUTE = 60 * SECOND;
 
 const WARM: Snapshot = {
-  cacheStartedAt: START,
+  expiresAt: START + 5 * MINUTE,
+  ttl: "5m",
   model: "claude-opus-5-5",
   contextTokens: 200_000,
-  ttl: "5m",
-  coldReason: null,
+  rewritten: false,
+  missCauses: null,
 };
 
 const PALETTE: Palette = {
@@ -53,14 +54,22 @@ test("リクエスト中は、残り時間の代わりに refreshing と表示�
   expect(plain(cacheLine(WARM, START, true, PALETTE))).toBe("💾 5m: ░░░░░░░░ refreshing");
 });
 
-test("compact でキャッシュが無効になったら、TTL 内でも失効として扱い、その理由を表示する", () => {
-  const snap: Snapshot = { ...WARM, coldReason: "compact" };
-  expect(plain(cacheLine(snap, START + SECOND, false, PALETTE))).toMatch(/^💾 5m: ████████ expired \(compact\) │/);
+test("compact などで会話が書き換えられたら、TTL 内でも失効として扱い、その理由を表示する", () => {
+  const snap: Snapshot = { ...WARM, rewritten: true };
+  expect(plain(cacheLine(snap, START + SECOND, false, PALETTE))).toMatch(/^💾 5m: ████████ expired \(history rewritten\) │/);
 });
 
-test("最初のリクエストの前と、プロンプトキャッシュを無効にしているときは、行を表示しない", () => {
-  expect(cacheLine({ ...WARM, cacheStartedAt: null }, START, false, PALETTE)).toBe(null);
-  expect(cacheLine({ ...WARM, ttl: "off" }, START, false, PALETTE)).toBe(null);
+test("直前のリクエストがキャッシュを作り直したときは、その原因を残り時間の後に表示する", () => {
+  const snap: Snapshot = { ...WARM, missCauses: ["model_changed"] };
+  expect(plain(cacheLine(snap, START + 30 * SECOND, false, PALETTE))).toMatch(/^💾 5m: ░░░░░░░░ 4:30 \(recached: model changed\) │/);
+});
+
+test("キャッシュされたものがないときは、行を表示しない", () => {
+  expect(cacheLine({ ...WARM, expiresAt: null }, START, false, PALETTE)).toBe(null);
+});
+
+test("モデルがまだわからないときは、残り時間だけを表示する", () => {
+  expect(plain(cacheLine({ ...WARM, model: null }, START, false, PALETTE))).toBe("💾 5m: ░░░░░░░░ 5:00");
 });
 
 test("価格表にないモデルでは、残り時間だけを表示する", () => {

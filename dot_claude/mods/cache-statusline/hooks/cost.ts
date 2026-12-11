@@ -25,8 +25,8 @@ const PRICES: Record<string, ModelPrice> = {
   "haiku-4": { inputUsdPerMTok: 1, cacheReadUsdPerMTok: 0.1 },
 };
 
-const WRITE_MULTIPLIER: Record<Exclude<Ttl, "off">, number> = { "5m": 1.25, "1h": 2 };
-const TTL_MS: Record<Ttl, number> = { "5m": 5 * 60_000, "1h": 60 * 60_000, off: 0 };
+const WRITE_MULTIPLIER: Record<Ttl, number> = { "5m": 1.25, "1h": 2 };
+const TTL_MS: Record<Ttl, number> = { "5m": 5 * 60_000, "1h": 60 * 60_000 };
 const TOKENS_PER_MTOK = 1_000_000;
 
 export const ttlMs = (ttl: Ttl): number => TTL_MS[ttl];
@@ -49,7 +49,7 @@ export const priceOf = (model: string, tokens: number): Price | null => {
 export const resendCost = (
   model: string,
   tokens: number,
-  ttl: Exclude<Ttl, "off">
+  ttl: Ttl
 ): { cold: number; warm: number } | null => {
   const price = priceOf(model, tokens);
 

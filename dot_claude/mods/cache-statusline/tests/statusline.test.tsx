@@ -42,16 +42,22 @@ const stubEngine = (on: On) => {
 
     return { value: JSON.stringify(PALETTE) };
   });
-  on("settings.read", () => ({ value: {} }));
   on("session.start", (_, e) => ({ cwd: e.cwd }));
-  on("session.usage", () => ({ value: { startedAt: 0, rateLimits: [], context: { tokens: 200_000, window: 1_000_000 } } }));
+  on("session.usage", () => ({
+    value: {
+      startedAt: 0,
+      rateLimits: [],
+      context: { tokens: 200_000, window: 1_000_000 },
+      promptCache: { isWarm: true, expiresAt: 1_000_000 + 5 * 60_000, ttl: "5m", recacheTokens: 200_000 },
+    },
+  }));
 };
 
 test("前のバージョンのコードが保存した、形の違う snapshot は読まずに、行を表示しない", async ($, on) => {
   stubEngine(on);
   on("state.get", () => ({
     value: {
-      value: { lastAt: 1_000_000, model: "claude-opus-5-5", contextTokens: 200_000, ttl: "1h", coldReason: null },
+      value: { cacheStartedAt: 1_000_000, model: "claude-opus-5-5", contextTokens: 200_000, ttl: "1h", coldReason: null },
       version: 1,
     },
   }));
@@ -75,6 +81,22 @@ test("メインスレッドのリクエストの後は、ステータスライ�
   await step.result;
 
   const ui = await $.ui.mount(STATUS_LINE);
-  expect((await ui.find({ type: "Text" }))?.text).toMatch(/^line 1\nline 2\n💾 (5m|1h): [█░]{8} \d+:\d{2} │ 📤 next \$/);
+  expect((await ui.find({ type: "Text" }))?.text).toBe("line 1\nline 2\n💾 5m: ░░░░░░░░ 5:00 │ 📤 next $0.040 (cold $1.00)");
+  await ui.unmount();
+});
+
+test("resume のように応答を待たずにキャッシュが残っているときも、エンジンが測ったキャッシュの残り時間を表示する", async ($, on) => {
+  stubEngine(on);
+  on("session.measure", (_, e) => ({ changed: e.changed }));
+  await $.session.start({ cwd: "/", surface: "terminal", isInteractive: true });
+  await $.session.measure({
+    context: { tokens: 200_000, window: 1_000_000 },
+    rateLimits: [],
+    promptCache: { isWarm: true, expiresAt: 1_000_000 + 60_000, ttl: "5m", recacheTokens: 200_000 },
+    changed: ["context", "promptCache"],
+  });
+
+  const ui = await $.ui.mount(STATUS_LINE);
+  expect((await ui.find({ type: "Text" }))?.text).toMatch(/^line 1\nline 2\n💾 5m: [█░]{8} 1:00$/);
   await ui.unmount();
 });

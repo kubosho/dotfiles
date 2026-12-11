@@ -1,13 +1,16 @@
-export type Ttl = "5m" | "1h" | "off";
-
-export type ColdReason = "model-switch" | "compact";
+export type Ttl = "5m" | "1h";
 
 export type Snapshot = {
-  cacheStartedAt: number | null;
-  model: string | null;
-  contextTokens: number;
+  /** When the main conversation's cache expires, in `$.clock.now()`'s milliseconds. */
+  expiresAt: number | null;
   ttl: Ttl;
-  coldReason: ColdReason | null;
+  model: string | null;
+  /** The tokens the next request caches again if the cache is cold. */
+  contextTokens: number;
+  /** The conversation was rewritten (a compaction, cleared tool results) after the last response. */
+  rewritten: boolean;
+  /** Why the last main-thread request wrote the cache again; null when it read the cache. */
+  missCauses: string[] | null;
 };
 
 export type Rgb = readonly [number, number, number];

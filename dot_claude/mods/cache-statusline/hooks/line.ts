@@ -3,15 +3,13 @@ import { formatDuration, formatUsd, resendCost, ttlMs } from "./cost";
 
 const paint = ([r, g, b]: Rgb, text: string) => `\x1b[38;2;${r};${g};${b}m${text}\x1b[0m`;
 
-const reasonLabel = { "model-switch": "expired (model switch)", compact: "expired (compact)" } as const;
-
 export const cacheLine = (
   snap: Snapshot,
   at: number,
   isWorking: boolean,
   { colors, thresholds, barCells, separator }: Palette
 ): string | null => {
-  if (snap.cacheStartedAt === null || snap.model === null || snap.ttl === "off") {
+  if (snap.expiresAt === null) {
     return null;
   }
 
@@ -33,21 +31,21 @@ export const cacheLine = (
     return `${icon}${paint(colors.gray, label)} ${bar(0, colors.gray)} ${paint(colors.gray, "refreshing")}`;
   }
 
-  const elapsedMs = at - snap.cacheStartedAt;
-  const remainingMs = ttlMs(snap.ttl) - elapsedMs;
-  const cost = resendCost(snap.model, snap.contextTokens, snap.ttl);
+  const remainingMs = snap.expiresAt - at;
+  const cost = snap.model === null ? null : resendCost(snap.model, snap.contextTokens, snap.ttl);
 
-  if (snap.coldReason !== null || remainingMs <= 0) {
-    const state =
-      snap.coldReason === null ? `expired ${formatDuration(-remainingMs)} ago` : reasonLabel[snap.coldReason];
+  if (snap.rewritten || remainingMs <= 0) {
+    const state = snap.rewritten ? "expired (history rewritten)" : `expired ${formatDuration(-remainingMs)} ago`;
     const head = `${icon}${paint(colors.red, label)} ${bar(100, colors.red)} ${paint(colors.red, state)}`;
 
     return cost === null ? head : head + costPart(cost.cold, `warm ${formatUsd(cost.warm)}`);
   }
 
-  const elapsedPercent = Math.floor((elapsedMs / ttlMs(snap.ttl)) * 100);
+  const elapsedPercent = Math.floor(((ttlMs(snap.ttl) - remainingMs) / ttlMs(snap.ttl)) * 100);
   const color = colorForPercent(elapsedPercent);
-  const head = `${icon}${paint(color, label)} ${bar(elapsedPercent, color)} ${paint(color, formatDuration(remainingMs))}`;
+  const miss =
+    snap.missCauses === null ? "" : paint(colors.gray, ` (recached: ${snap.missCauses.join(", ").replace(/_/g, " ")})`);
+  const head = `${icon}${paint(color, label)} ${bar(elapsedPercent, color)} ${paint(color, formatDuration(remainingMs))}${miss}`;
 
   return cost === null ? head : head + costPart(cost.warm, `cold ${formatUsd(cost.cold)}`);
 };
