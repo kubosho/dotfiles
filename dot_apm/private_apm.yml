@@ -17,12 +17,12 @@ dependencies:
     - kubosho/my-skills/plugins/devnavi
     - kubosho/my-skills/plugins/spec-driven-development
     - kubosho/my-skills/plugins/test-principles
-    - herdrdev/herdr/skills/herdr#v0.9.5
-    - nanaism/yomiyasu/skills/yomiyasu#v2.5.0
-    - stablyai/orca/skills/orca-cli#v1.4.227
-    - stablyai/orca/skills/computer-use#v1.4.227
-    - stablyai/orca/skills/orchestration#v1.4.227
-    - GoogleChrome/modern-web-guidance/skills/modern-web-guidance#v1.0.4
+    - herdrdev/herdr/skills/herdr#2ecf19a92fc3a7fff75b6ce3655ef04f4625ec01 # v0.9.5
+    - nanaism/yomiyasu/skills/yomiyasu#29d67ccb05e370b5958d72920a9cd1aa829dee80 # v2.5.0
+    - stablyai/orca/skills/orca-cli#f51e82c4c26745f6a15e215e4391f533327697e2 # v1.4.227
+    - stablyai/orca/skills/computer-use#f51e82c4c26745f6a15e215e4391f533327697e2 # v1.4.227
+    - stablyai/orca/skills/orchestration#f51e82c4c26745f6a15e215e4391f533327697e2 # v1.4.227
+    - GoogleChrome/modern-web-guidance/skills/modern-web-guidance#583b65a74d801452949eee62242c1e432b804b1e # v1.0.4
   mcp:
     - name: esa
       registry: false
