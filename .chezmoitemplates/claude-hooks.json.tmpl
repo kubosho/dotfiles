@@ -94,11 +94,24 @@
           "type": "command",
           "command": "~/.claude/hooks/pr-body-review-reminder.sh",
           "timeout": 15
+        },
+        {
+          "type": "command",
+          "command": "~/.claude/hooks/rex-delegation-watch.mts",
+          "timeout": 15
         }
       ]
     }
   ],
   "Stop": [
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "command": "~/.claude/hooks/rex-delegation-watch.mts"
+        }
+      ]
+    },
     {
       "hooks": [
         {

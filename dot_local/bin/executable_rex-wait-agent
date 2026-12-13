@@ -1,0 +1,56 @@
+#!/bin/bash
+# Wait until the coding agent in a Rex pane stops working, then save the pane's
+# whole screen and scrollback to a file and print its path.
+# Usage: rex-wait-agent BLOCK_ID [MAX_MINUTES]
+# Exit status: 0 when the agent stopped working, 1 when the pane is gone,
+# 2 when it is still working after MAX_MINUTES (default 60).
+set -uo pipefail
+
+block="${1:?usage: rex-wait-agent BLOCK_ID [MAX_MINUTES]}"
+max_minutes="${2:-60}"
+deadline=$(($(date +%s) + max_minutes * 60))
+out_dir="${TMPDIR:-/tmp}/rex-wait-agent"
+mkdir -p "$out_dir"
+out="$out_dir/${block//[^A-Za-z0-9_-]/_}.txt"
+
+# The agent's own report through the Program Status Protocol (OSC 7501), read
+# from the root record. Claude Code sends it; empty when the program does not.
+program_state() {
+  rex block call -b "$block" program_status 2>/dev/null |
+    jq -r '[.records[]? | select(.id == null)][0].state // empty' 2>/dev/null
+}
+
+# Fallback for agents without program status: the footer shows "esc to
+# interrupt" while a turn runs. It hides while the user types in the input
+# box, so two idle captures in a row are required.
+idle=0
+status=0
+state=""
+while :; do
+  if ! rex capture -b "$block" --trim >"$out" 2>&1; then
+    echo "rex-wait-agent: pane $block is gone"
+    exit 1
+  fi
+  state=$(program_state)
+  case "$state" in
+    working) idle=0 ;;
+    idle | done | blocked | error) break ;;
+    *)
+      if tail -n 15 "$out" | grep -qi 'esc to interrupt'; then idle=0; else idle=$((idle + 1)); fi
+      ((idle >= 2)) && break
+      ;;
+  esac
+  if (($(date +%s) >= deadline)); then
+    status=2
+    break
+  fi
+  sleep 20
+done
+
+if ((status == 2)); then
+  echo "rex-wait-agent: $block is still working after ${max_minutes}m"
+else
+  echo "rex-wait-agent: $block stopped (state: ${state:-unknown, judged from the screen})"
+fi
+echo "Full screen saved to $out. Read the whole file before reporting."
+exit "$status"
