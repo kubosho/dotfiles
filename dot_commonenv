@@ -73,6 +73,8 @@ __setup_path() {
 
   append+=("${HOME}/.antigravity/antigravity/bin")
 
+  [ -d "${HOME}/.codeium/windsurf/bin" ] && append+=("${HOME}/.codeium/windsurf/bin")
+
   if (( is_wsl )); then
     append+=(
       "$WINDOWS_OPENSSH_PATH"
