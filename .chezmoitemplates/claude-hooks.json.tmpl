@@ -32,7 +32,37 @@
       ]
     }
   ],
+  "UserPromptSubmit": [
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "command": "~/.claude/hooks/rex-turn-guard.mts"
+        }
+      ]
+    }
+  ],
+  "UserPromptExpansion": [
+    {
+      "matcher": "^rex$",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "~/.claude/hooks/rex-turn-guard.mts"
+        }
+      ]
+    }
+  ],
   "PreToolUse": [
+    {
+      "matcher": "Bash|Edit|Write",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "~/.claude/hooks/rex-turn-guard.mts"
+        }
+      ]
+    },
     {
       "matcher": "Bash",
       "hooks": [
