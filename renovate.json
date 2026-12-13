@@ -1,4 +1,13 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>kubosho/configs//renovate/default"]
+  "extends": ["github>kubosho/configs//renovate/default"],
+  "apm": {
+    "managerFilePatterns": ["/(^|/)(private_)?apm\\.ya?ml$/"]
+  },
+  "packageRules": [
+    {
+      "matchFileNames": ["dot_apm/private_apm.yml"],
+      "groupName": "apm"
+    }
+  ]
 }
