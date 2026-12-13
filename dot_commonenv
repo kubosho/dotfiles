@@ -111,6 +111,15 @@ if [ -f /proc/version ]; then
 fi
 
 # ------------------------------
+# Secretive on macOS
+# ------------------------------
+# Here rather than in .zshrc: a program started outside an interactive shell
+# gets launchd's empty agent, and only .zshenv reaches its shells.
+if [[ "$OSTYPE" == darwin* ]]; then
+  export SSH_AUTH_SOCK="${HOME}/Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data/socket.ssh"
+fi
+
+# ------------------------------
 # npm auth token for GitHub Packages
 # ------------------------------
 # Not GITHUB_TOKEN: gh refuses `gh auth switch` while that is in the environment.
