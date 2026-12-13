@@ -7,6 +7,9 @@ lefthook.yml
 node_modules
 package.json
 package-lock.json
+pnpm-lock.yaml
+pnpm-workspace.yaml
+renovate.json
 .secretlintrc.json
 .agents/skills/README*.md
 
