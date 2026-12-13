@@ -22,6 +22,7 @@ dependencies:
     - stablyai/orca/skills/orca-cli#v1.4.227
     - stablyai/orca/skills/computer-use#v1.4.227
     - stablyai/orca/skills/orchestration#v1.4.227
+    - GoogleChrome/modern-web-guidance/skills/modern-web-guidance#v1.0.4
   mcp: []
 includes: auto
 scripts: {}
