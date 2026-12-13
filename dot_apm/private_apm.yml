@@ -11,12 +11,7 @@ targets:
   - codex
 dependencies:
   apm:
-    - kubosho/my-skills/plugins/anti-slop-code
-    - kubosho/my-skills/plugins/anti-slop-comment
-    - kubosho/my-skills/plugins/baseline
-    - kubosho/my-skills/plugins/devnavi
-    - kubosho/my-skills/plugins/spec-driven-development
-    - kubosho/my-skills/plugins/test-principles
+    - kubosho/skills/plugins/kshelf#acba6ce6b31953c6afcd6e1a1e4f7bd37395a711 # kshelf-v1.0.0
     - herdrdev/herdr/skills/herdr#2ecf19a92fc3a7fff75b6ce3655ef04f4625ec01 # v0.9.5
     - nanaism/yomiyasu/skills/yomiyasu#29d67ccb05e370b5958d72920a9cd1aa829dee80 # v2.5.0
     - stablyai/orca/skills/orca-cli#4bc25c26e6925c18d440acee96522eb1917e4468 # v1.4.304
