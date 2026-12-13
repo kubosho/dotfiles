@@ -1,6 +1,7 @@
 #!/bin/bash
 # Wait until the coding agent in a Rex pane stops working, then save the pane's
-# whole screen and scrollback to a file and print its path.
+# whole screen and scrollback to a file and print its path. Prints one line per
+# state change, so a Monitor reports each change as it happens.
 # Usage: rex-wait-agent BLOCK_ID [MAX_MINUTES]
 # Exit status: 0 when the agent stopped working, 1 when the pane is gone,
 # 2 when it is still working after MAX_MINUTES (default 60).
@@ -26,15 +27,22 @@ program_state() {
 idle=0
 status=0
 state=""
+reported=""
 while :; do
   if ! rex capture -b "$block" --trim >"$out" 2>&1; then
     echo "rex-wait-agent: pane $block is gone"
     exit 1
   fi
   state=$(program_state)
+  if [[ "$state" != "$reported" ]]; then
+    echo "$(date +%H:%M:%S) $block state=${state:-unknown}"
+    reported=$state
+  fi
   case "$state" in
     working) idle=0 ;;
-    idle | done | blocked | error) break ;;
+    idle | done | error) break ;;
+    # Waiting on the user: report it once and keep waiting for the work to resume.
+    blocked) idle=0 ;;
     *)
       if tail -n 15 "$out" | grep -qi 'esc to interrupt'; then idle=0; else idle=$((idle + 1)); fi
       ((idle >= 2)) && break

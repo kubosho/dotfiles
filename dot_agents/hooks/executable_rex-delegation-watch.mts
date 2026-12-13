@@ -2,8 +2,10 @@
 // Work handed to a coding agent in another Rex pane must be watched by the
 // agent that handed it over, not by the user.
 // PostToolUse (Bash): a rex command that starts an agent in a pane, or sends
-// text to a pane running one, marks that pane as pending. A background
-// `rex-wait-agent <pane>` clears the mark.
+// text to a pane running one, marks that pane as pending.
+// PostToolUse (Monitor): `rex-wait-agent <pane>` run as a Monitor clears the
+// mark. A Monitor reports every state change of the pane, so the user hears
+// when the agent stops to ask something or resumes, not only when it ends.
 // Stop: the turn cannot end while a pane is pending.
 
 import { execFileSync } from "node:child_process";
@@ -39,9 +41,9 @@ export function sendTarget(command: string): string | null {
   return match ? resolveBlock(match[1], command) : null;
 }
 
-// `rex-wait-agent <pane>`, run in the background
-export function waitTarget(command: string, runInBackground: boolean): string | null {
-  if (!runInBackground) return null;
+// `rex-wait-agent <pane>`, run as a Monitor
+export function waitTarget(command: string, toolName: string): string | null {
+  if (toolName !== "Monitor") return null;
   const match = new RegExp(String.raw`(?:^|[\s;&|(])rex-wait-agent\s+${BLOCK}`).exec(command);
   return match ? resolveBlock(match[1], command) : null;
 }
@@ -83,8 +85,12 @@ function readPending(path: string): string[] {
   }
 }
 
-function watchCommand(block: string): string {
-  return `rex-wait-agent ${block}`;
+function watchInstruction(block: string): string {
+  return (
+    `Start a Monitor (timeout_ms 1800000) with the command \`rex-wait-agent ${block}\`. ` +
+    "Tell the user about each state change it reports, re-arm it if it expires before the agent is done, " +
+    "and when it ends, read the saved file in full and verify the result yourself before reporting."
+  );
 }
 
 function main() {
@@ -100,9 +106,8 @@ function main() {
         decision: "block",
         reason:
           `[rex-watch] You handed work to the agent in ${panes.join(", ")} and nobody is watching it. ` +
-          "Do not ask the user to watch it or to tell you when it finishes. " +
-          `Start \`${watchCommand(panes[0])}\` with run_in_background (one per pane), ` +
-          "then read the saved file in full and check the result yourself before reporting.",
+          "Do not ask the user to watch it or to tell you when it finishes. One Monitor per pane. " +
+          watchInstruction(panes[0]),
       }),
     );
     return;
@@ -112,7 +117,7 @@ function main() {
   const self = process.env.REX_BLOCK;
   let handedTo: string | null = null;
 
-  const watched = waitTarget(command, input.tool_input?.run_in_background === true);
+  const watched = waitTarget(command, input.tool_name ?? "");
   if (watched) {
     pending.delete(watched);
   } else if (startsAgent(command)) {
@@ -124,8 +129,8 @@ function main() {
             hookEventName: "PostToolUse",
             additionalContext:
               "[rex-watch] You started an agent in a Rex pane, but its pane ID is unknown because the command " +
-              "printed no JSON. Find the pane with `rex block ls --json`, then start `rex-wait-agent <pane>` " +
-              "with run_in_background. Watching it is your job, not the user's.",
+              "printed no JSON. Find the pane with `rex block ls --json`. Watching it is your job, not the user's. " +
+              watchInstruction("<pane>"),
           },
         }),
       );
@@ -146,8 +151,8 @@ function main() {
           hookEventName: "PostToolUse",
           additionalContext:
             `[rex-watch] You handed work to the agent in ${handedTo}. Watching it is your job, not the user's. ` +
-            `Once the hand-off is complete, start \`${watchCommand(handedTo)}\` with run_in_background. ` +
-            "When it finishes, read the saved file in full, verify the result yourself, and then report.",
+            "Once the hand-off is complete: " +
+            watchInstruction(handedTo),
         },
       }),
     );
