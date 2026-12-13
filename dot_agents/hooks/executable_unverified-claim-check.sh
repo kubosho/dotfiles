@@ -56,12 +56,11 @@ if hits:
     print(json.dumps({
         "decision": "block",
         "reason": (
-            "[unverified-claim] The last reply leaves these points unverified:\n"
+            "[unverified-claim] Please provide proof for these unverified points from your last reply.\n"
             f"{quoted}\n"
-            "Before ending, read the official documentation or the source to verify them, "
-            "and rewrite the reply with what you found. "
-            "If they cannot be verified, say in the same sentence why not "
-            "(for example, no document covers it, or the environment is not reachable)."
+            "Rewrite the reply using only verified facts from the official documentation or the source, "
+            "and do not guess. "
+            "For each verified point, include the exact URL and quote the relevant passage directly from the page."
         ),
     }, ensure_ascii=False))
 '
