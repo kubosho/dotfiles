@@ -1,4 +1,14 @@
-export type Truncation = { source: string; truncator: string };
+export type Kind = "output" | "instructions";
+
+export type Truncation = { kind: Kind; source: string; truncator: string };
+
+const INSTRUCTION_FILE =
+  /(^|[\s'"\/=])(SKILL|AGENTS|CLAUDE)\.md\b|\/skills\/\S+\.md\b|\/\.claude\/(commands|agents|rules|output-styles)\/\S+\.md\b/;
+
+const INSTRUCTION_COMMANDS = [
+  /^rex\s+(__internal\s+)?skill(\s|$)/,
+  new RegExp(String.raw`^(cat|bat|less|more)\s.*(${INSTRUCTION_FILE.source})`),
+];
 
 const WHOLE_FILE_READ = /^(cat|bat)(\s+[^-|<>\s]\S*)+$/;
 
@@ -7,7 +17,8 @@ const SED_LINE_ADDRESS = /^g?sed\s(.*[\s'";])?\d+(,(\d+|\$))?\s*[pqd]/;
 const AWK_LINE_LIMIT = /^g?awk\s.*(\bNR\s*[<>=!]|\bexit\b)/;
 const GREP_MATCH_LIMIT = /^(grep|egrep|rg)\s(.*\s)?(-[A-Za-z]*m\s*\d+|--max-count(=|\s+)\d+)(\s|$)/;
 
-const TRUNCATORS = [HEAD_OR_TAIL, SED_LINE_ADDRESS, AWK_LINE_LIMIT, GREP_MATCH_LIMIT];
+const LINE_TRUNCATORS = [HEAD_OR_TAIL, SED_LINE_ADDRESS, AWK_LINE_LIMIT];
+const TRUNCATORS = [...LINE_TRUNCATORS, GREP_MATCH_LIMIT];
 
 const ENV_ASSIGNMENT = /^[A-Za-z_][A-Za-z0-9_]*=("[^"]*"|'[^']*'|\S*)\s+/;
 const COMMAND_WRAPPER =
@@ -94,16 +105,28 @@ function savesToFile(stage: string): boolean {
   return name === "tee" && args.some((arg) => !arg.startsWith("-") && !arg.startsWith("/dev/"));
 }
 
-function readsFileWhole(source: string): boolean {
-  return WHOLE_FILE_READ.test(source);
+function cutsInstructionFileDirectly(source: string): boolean {
+  return LINE_TRUNCATORS.some((re) => re.test(source)) && INSTRUCTION_FILE.test(source);
+}
+
+function readsOrdinaryFileWhole(source: string): boolean {
+  return WHOLE_FILE_READ.test(source) && !INSTRUCTION_FILE.test(source);
+}
+
+function sourceKind(source: string): Kind {
+  return INSTRUCTION_COMMANDS.some((re) => re.test(source)) ? "instructions" : "output";
 }
 
 export function findTruncation(command: string): Truncation | null {
   for (const [first, ...rest] of splitIntoPipelines(command)) {
-    if (readsFileWhole(stripCommandPrefix(first))) continue;
+    const source = stripCommandPrefix(first);
+    if (cutsInstructionFileDirectly(source)) {
+      return { kind: "instructions", source: first, truncator: first };
+    }
+    if (readsOrdinaryFileWhole(source)) continue;
     for (const stage of rest) {
       if (savesToFile(stage)) break;
-      if (isTruncator(stage)) return { source: first, truncator: stage };
+      if (isTruncator(stage)) return { kind: sourceKind(source), source: first, truncator: stage };
     }
   }
   return null;
