@@ -11,7 +11,7 @@ targets:
   - codex
 dependencies:
   apm:
-    - kubosho/skills/plugins/kshelf#acba6ce6b31953c6afcd6e1a1e4f7bd37395a711 # kshelf-v1.0.0
+    - kubosho/skills/plugins/kshelf#756f0083c3c559b076c74264c552a5f536951ae1 # kshelf-v1.1.1
     - herdrdev/herdr/skills/herdr#2ecf19a92fc3a7fff75b6ce3655ef04f4625ec01 # v0.9.5
     - nanaism/yomiyasu/skills/yomiyasu#f0b626fd7f7a4d466e0f6c6abb31dcd282c1164b # v3.5.1
     - stablyai/orca/skills/orca-cli#4bc25c26e6925c18d440acee96522eb1917e4468 # v1.4.304
