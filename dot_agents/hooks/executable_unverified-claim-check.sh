@@ -77,7 +77,7 @@ def human_text(entry):
     content = entry.get("message", {}).get("content")
     if isinstance(content, list):
         content = "\n".join(c.get("text", "") for c in content if isinstance(c, dict) and c.get("type") == "text")
-    if not isinstance(content, str) or content.startswith("[Request interrupted"):
+    if not isinstance(content, str) or not content.strip() or content.startswith("[Request interrupted"):
         return None
     content = re.sub(r"<system-reminder>.*?</system-reminder>", " ", content, flags=re.S)
     content = re.sub(r"```.*?```", " ", content, flags=re.S)
@@ -87,28 +87,46 @@ def human_text(entry):
 # runs exactly as it would without this exemption.
 def user_forbade_search(path):
     forbidden = False
+    found_human = False
+    problem = "no user-authored message found"
     try:
+        if not isinstance(path, str):
+            raise TypeError("transcript_path is not a string")
         with open(path, encoding="utf-8") as transcript:
             for line in transcript:
                 if not line.strip():
                     continue
                 text = human_text(json.loads(line))
-                if not text:
+                if text is None:
                     continue
+                found_human = True
                 if no_search.search(text):
                     forbidden = True
                 elif asks_search.search(text):
                     forbidden = False
-    except Exception:
-        return False
-    return forbidden
+    except Exception as error:
+        found_human = False
+        forbidden = False
+        problem = f"transcript unreadable ({type(error).__name__})"
+    notice = None
+    if not found_human:
+        notice = f"[unverified-claim] no-search exemption skipped: {problem} in {path}"
+    return forbidden, notice
 
-if hits and user_forbade_search(hook.get("transcript_path")):
-    hits = []
+# Stderr from a hook that exits 0 reaches only the debug log, so the notice
+# also goes out as systemMessage, which the user sees. Without it a change in
+# the transcript format would turn the exemption off without any sign.
+notice = None
+if hits:
+    forbidden, notice = user_forbade_search(hook.get("transcript_path"))
+    if forbidden:
+        hits = []
+if notice:
+    print(notice, file=sys.stderr)
 
 if hits:
     quoted = "\n".join(f"- {s}" for s in hits[:5])
-    print(json.dumps({
+    output = {
         "decision": "block",
         "reason": (
             "[unverified-claim] Please provide proof for these unverified points from your last reply.\n"
@@ -117,7 +135,10 @@ if hits:
             "and do not guess. "
             "For each verified point, include the exact URL and quote the relevant passage directly from the page."
         ),
-    }, ensure_ascii=False))
+    }
+    if notice:
+        output["systemMessage"] = notice
+    print(json.dumps(output, ensure_ascii=False))
 '
 
 exit 0
