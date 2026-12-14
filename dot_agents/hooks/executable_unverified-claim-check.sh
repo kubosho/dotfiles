@@ -51,6 +51,61 @@ for sentence in re.split(r"[。！？!?\n]+", prose):
     if claims_unverified(sentence) and not cannot_check.search(sentence):
         hits.append(sentence.strip())
 
+# The user can ask for an answer from memory alone. The condition holds for
+# the rest of the session until a later message asks for a search again.
+no_search = re.compile(
+    r"(?:検索|ググ)(?:を|は|も)?(?:一切|絶対に?)?(?:せず|しない(?!と|の|か|なら|場合|ほう|方)|しちゃだめ|禁止|なし)"
+    r"|検索(?:ツール)?(?:を|は)?(?:一切)?使わ(?:ず|ない)"
+    r"|調べ(?:ず|ないで)"
+    r"|(?:知っている|知ってる|持っている|持ってる)(?:知識|情報|範囲)(?:だけ|のみ|で|を出|から|を教え)"
+    r"|(?:知識|記憶)(?:だけ|のみ)"
+    r"|without (?:searching|browsing|(?:a |any )?web search)|(?:don.t|do not|no) (?:web )?search"
+    r"|from (?:your )?memory|only what you (?:already )?know",
+    re.I,
+)
+asks_search = re.compile(
+    r"(?:検索|ググ|調べ)(?:して|てほし|てみて|って)|search (?:for|the web)|look (?:it )?up",
+    re.I,
+)
+
+def human_text(entry):
+    if entry.get("type") != "user" or entry.get("isMeta") or entry.get("isCompactSummary") or entry.get("isSidechain"):
+        return None
+    origin = entry.get("origin")
+    if origin is not None and (not isinstance(origin, dict) or origin.get("kind") != "human"):
+        return None
+    content = entry.get("message", {}).get("content")
+    if isinstance(content, list):
+        content = "\n".join(c.get("text", "") for c in content if isinstance(c, dict) and c.get("type") == "text")
+    if not isinstance(content, str) or content.startswith("[Request interrupted"):
+        return None
+    content = re.sub(r"<system-reminder>.*?</system-reminder>", " ", content, flags=re.S)
+    content = re.sub(r"```.*?```", " ", content, flags=re.S)
+    return re.sub(r"^\s*>.*$", "", content, flags=re.M)
+
+# A transcript that is missing or does not parse lifts nothing: the check
+# runs exactly as it would without this exemption.
+def user_forbade_search(path):
+    forbidden = False
+    try:
+        with open(path, encoding="utf-8") as transcript:
+            for line in transcript:
+                if not line.strip():
+                    continue
+                text = human_text(json.loads(line))
+                if not text:
+                    continue
+                if no_search.search(text):
+                    forbidden = True
+                elif asks_search.search(text):
+                    forbidden = False
+    except Exception:
+        return False
+    return forbidden
+
+if hits and user_forbade_search(hook.get("transcript_path")):
+    hits = []
+
 if hits:
     quoted = "\n".join(f"- {s}" for s in hits[:5])
     print(json.dumps({
