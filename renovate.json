@@ -6,8 +6,8 @@
   },
   "packageRules": [
     {
-      "matchFileNames": ["dot_apm/private_apm.yml"],
-      "groupName": "apm"
+      "matchPackageNames": ["stablyai/orca/**"],
+      "groupName": "orca skills"
     }
   ]
 }
