@@ -8,6 +8,10 @@
     {
       "matchPackageNames": ["stablyai/orca/**"],
       "groupName": "orca skills"
+    },
+    {
+      "matchPackageNames": ["@earendil-works/pi-*"],
+      "groupName": "pi"
     }
   ]
 }
