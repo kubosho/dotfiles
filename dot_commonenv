@@ -53,6 +53,10 @@ __setup_path() {
   local is_wsl=0
   [ -f /proc/version ] && grep -qEi "(WSL)" /proc/version && is_wsl=1
 
+  # Rex puts REX_BIN_DIR first when it opens a terminal, and startup files must
+  # not push it back.
+  [ -n "$REX_BIN_DIR" ] && prepend+=("$REX_BIN_DIR")
+
   prepend+=("${XDG_DATA_HOME}/mise/shims")
 
   if [[ "$OSTYPE" == darwin* ]]; then
