@@ -21,48 +21,9 @@
           "timeout": 10
         }
       ]
-    },
-    {
-      "hooks": [
-        {
-          "type": "command",
-          "command": "/bin/sh -c 'rex __internal session-start --agent claude --feature-session-naming=false 2>/dev/null || true'",
-          "timeout": 5
-        }
-      ]
-    }
-  ],
-  "UserPromptSubmit": [
-    {
-      "hooks": [
-        {
-          "type": "command",
-          "command": "~/.claude/hooks/rex-turn-guard.mts"
-        }
-      ]
-    }
-  ],
-  "UserPromptExpansion": [
-    {
-      "matcher": "^rex$",
-      "hooks": [
-        {
-          "type": "command",
-          "command": "~/.claude/hooks/rex-turn-guard.mts"
-        }
-      ]
     }
   ],
   "PreToolUse": [
-    {
-      "matcher": "Bash|Edit|Write",
-      "hooks": [
-        {
-          "type": "command",
-          "command": "~/.claude/hooks/rex-turn-guard.mts"
-        }
-      ]
-    },
     {
       "matcher": "Bash",
       "hooks": [

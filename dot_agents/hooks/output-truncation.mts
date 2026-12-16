@@ -6,7 +6,6 @@ const INSTRUCTION_FILE =
   /(^|[\s'"\/=])(SKILL|AGENTS|CLAUDE)\.md\b|\/skills\/\S+\.md\b|\/\.claude\/(commands|agents|rules|output-styles)\/\S+\.md\b/;
 
 const INSTRUCTION_COMMANDS = [
-  /^rex\s+(__internal\s+)?skill(\s|$)/,
   new RegExp(String.raw`^(cat|bat|less|more)\s.*(${INSTRUCTION_FILE.source})`),
 ];
 
