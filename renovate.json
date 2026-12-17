@@ -6,7 +6,7 @@
   },
   "packageRules": [
     {
-      "matchPackageNames": ["stablyai/orca/**"],
+      "matchPackageNames": ["stablyai/orca"],
       "groupName": "orca skills"
     },
     {
