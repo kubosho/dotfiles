@@ -14,7 +14,7 @@ dependencies:
     - kubosho/skills/plugins/kshelf#2091a748e9b9d53197284684fed93fe89b254ec5 # kshelf-v1.1.2
     - herdrdev/herdr/skills/herdr#2ecf19a92fc3a7fff75b6ce3655ef04f4625ec01 # v0.9.5
     - nanaism/yomiyasu/skills/yomiyasu#f0b626fd7f7a4d466e0f6c6abb31dcd282c1164b # v3.5.1
-    - stablyai/orca/skills/orca-cli#4bc25c26e6925c18d440acee96522eb1917e4468 # v1.4.304
+    - stablyai/orca/skills/orca-cli#7c936cc5dd3f0223d0841aba906aa9f738243b04 # v1.4.310
     - stablyai/orca/skills/orca-computer-use#4bc25c26e6925c18d440acee96522eb1917e4468 # v1.4.304
     - stablyai/orca/skills/orchestration#4bc25c26e6925c18d440acee96522eb1917e4468 # v1.4.304
     - GoogleChrome/modern-web-guidance/skills/modern-web-guidance#583b65a74d801452949eee62242c1e432b804b1e # v1.0.4
