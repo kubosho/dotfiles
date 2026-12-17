@@ -17,7 +17,7 @@ dependencies:
     - stablyai/orca/skills/orca-cli#4bc25c26e6925c18d440acee96522eb1917e4468 # v1.4.304
     - stablyai/orca/skills/orca-computer-use#4bc25c26e6925c18d440acee96522eb1917e4468 # v1.4.304
     - stablyai/orca/skills/orchestration#4bc25c26e6925c18d440acee96522eb1917e4468 # v1.4.304
-    - GoogleChrome/modern-web-guidance/skills/modern-web-guidance#583b65a74d801452949eee62242c1e432b804b1e # v1.0.4
+    - GoogleChrome/modern-web-guidance/skills/modern-web-guidance#f86bda736bdb4cf7391e097b74adb0c2c8b700d0 # v1.0.5
   mcp:
     - name: esa
       registry: false
