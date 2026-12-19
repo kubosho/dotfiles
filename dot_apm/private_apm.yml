@@ -11,7 +11,10 @@ targets:
   - codex
 dependencies:
   apm:
-    - kubosho/skills/plugins/kshelf#2091a748e9b9d53197284684fed93fe89b254ec5 # kshelf-v1.1.2
+    - git: kubosho/skills
+      path: plugins/kshelf
+      ref: 2091a748e9b9d53197284684fed93fe89b254ec5 # kshelf-v1.1.2
+      targets: [codex]
     - herdrdev/herdr/skills/herdr#2ecf19a92fc3a7fff75b6ce3655ef04f4625ec01 # v0.9.5
     - nanaism/yomiyasu/skills/yomiyasu#f0b626fd7f7a4d466e0f6c6abb31dcd282c1164b # v3.5.1
     - stablyai/orca/skills/orca-cli#5ab18171c12851e0b51cde5a23745be43c55a80e # v1.4.311
