@@ -1,3 +1,5 @@
+local dir = debug.getinfo(1, "S").source:match("^@?(.*/)") or "./"
+
 local function jj(cwd, ...)
   local result, err = rex.exec({ "zsh", "-c", 'exec jj --color never "$@"', "jj", ... },
     { cwd = cwd, timeout = 120 })
@@ -42,5 +44,12 @@ rex.action {
         options = { cwd = path },
       },
     })
+
+    -- Only rex do scripts receive window_closed. Keep watching after the action returns.
+    assert(rex.exec.start({
+      "zsh", "-c", 'exec rex do "$@"', "rex", dir .. "jj-close.lua",
+      "-s", rex.session_id, "-b", window.block_ids[1],
+      "window=" .. window.window_id, "path=" .. path, "name=" .. name,
+    }, { detach = true }))
   end,
 }
