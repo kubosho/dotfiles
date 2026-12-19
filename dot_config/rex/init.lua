@@ -32,3 +32,6 @@ rex.bind("ctrl+t>c", "client.tab.new")
 local config_dir = debug.getinfo(1, "S").source:match("^@?(.*/)") or "./"
 dofile(config_dir .. "ghq.lua")
 rex.bind("cmd+n", "open_ghq_repository")
+
+dofile(config_dir .. "jj.lua")
+rex.bind("ctrl+cmd+n", "new_jj_workspace")
