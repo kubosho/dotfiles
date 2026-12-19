@@ -17,9 +17,9 @@ dependencies:
       targets: [codex]
     - herdrdev/herdr/skills/herdr#2ecf19a92fc3a7fff75b6ce3655ef04f4625ec01 # v0.9.5
     - nanaism/yomiyasu/skills/yomiyasu#f0b626fd7f7a4d466e0f6c6abb31dcd282c1164b # v3.5.1
-    - stablyai/orca/skills/orca-cli#5ab18171c12851e0b51cde5a23745be43c55a80e # v1.4.311
-    - stablyai/orca/skills/orca-computer-use#5ab18171c12851e0b51cde5a23745be43c55a80e # v1.4.311
-    - stablyai/orca/skills/orchestration#5ab18171c12851e0b51cde5a23745be43c55a80e # v1.4.311
+    - stablyai/orca/skills/orca-cli#9e391d93703592dabfb638e4a057bd48c2c52d3e # v1.4.312
+    - stablyai/orca/skills/orca-computer-use#9e391d93703592dabfb638e4a057bd48c2c52d3e # v1.4.312
+    - stablyai/orca/skills/orchestration#9e391d93703592dabfb638e4a057bd48c2c52d3e # v1.4.312
     - GoogleChrome/modern-web-guidance/skills/modern-web-guidance#f86bda736bdb4cf7391e097b74adb0c2c8b700d0 # v1.0.5
   mcp:
     - name: esa
