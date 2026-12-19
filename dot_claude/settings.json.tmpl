@@ -6,8 +6,40 @@ plus the hook groups that Orca already installed in the destination file.
 {{- $hooks := includeTemplate "claude-hooks.json.tmpl" . | fromJson -}}
 {{- $dest := joinPath .chezmoi.homeDir ".claude/settings.json" -}}
 {{- $existingHooksJSON := "" -}}
+{{- $enabledPlugins := dict
+      "a11y-specialist-skills@a11y-specialist-skills" true
+      "chrome-devtools-mcp@chrome-devtools-plugins" true
+      "codex@openai-codex" true
+      "explainer@explainer" true
+      "figma@claude-plugins-official" true
+      "frontend-design@claude-plugins-official" true
+      "gopls-lsp@claude-plugins-official" true
+      "i-have-adhd@i-have-adhd" true
+      "modern-web-guidance@synced" false
+      "pstack@cursor-plugins" true
+      "security-guidance@claude-plugins-official" true
+      "skill-creator@claude-plugins-official" true
+      "typescript-lsp@claude-plugins-official" true
+-}}
+{{- $marketplaces := dict
+      "a11y-specialist-skills" (dict "source" (dict "source" "github" "repo" "masuP9/a11y-specialist-skills"))
+      "cursor-plugins" (dict "source" (dict "source" "github" "repo" "cursor/plugins"))
+      "explainer" (dict "source" (dict "source" "github" "repo" "mizchi/explainer"))
+      "i-have-adhd" (dict "source" (dict "source" "github" "repo" "ayghri/i-have-adhd"))
+      "openai-codex" (dict "source" (dict "source" "github" "repo" "openai/codex-plugin-cc"))
+-}}
 {{- if stat $dest -}}
 {{-   $existingSettings := include $dest -}}
+{{-   range $plugin, $enabled := ($existingSettings | fromJson).enabledPlugins -}}
+{{-     if regexMatch `@apm-[pu]-[0-9a-f]+$` $plugin -}}
+{{-       $_ := set $enabledPlugins $plugin $enabled -}}
+{{-     end -}}
+{{-   end -}}
+{{-   range $name, $marketplace := ($existingSettings | fromJson).extraKnownMarketplaces -}}
+{{-     if regexMatch `^apm-[pu]-[0-9a-f]+$` $name -}}
+{{-       $_ := set $marketplaces $name $marketplace -}}
+{{-     end -}}
+{{-   end -}}
 {{-   $existingHooksJSON = regexFind `(?ms)^  "hooks": \{.*?^  \}\s*,` $existingSettings | trimPrefix `  "hooks": ` | trimSuffix "," | trim -}}
 {{-   range $event, $groups := ($existingSettings | fromJson).hooks -}}
 {{-     range $group := $groups -}}
@@ -110,53 +142,8 @@ plus the hook groups that Orca already installed in the destination file.
     "type": "command",
     "command": "~/.claude/statusline-command.sh"
   },
-  "enabledPlugins": {
-    "frontend-design@claude-plugins-official": true,
-    "chrome-devtools-mcp@chrome-devtools-plugins": true,
-    "skill-creator@claude-plugins-official": true,
-    "codex@openai-codex": true,
-    "figma@claude-plugins-official": true,
-    "a11y-specialist-skills@a11y-specialist-skills": true,
-    "security-guidance@claude-plugins-official": true,
-    "typescript-lsp@claude-plugins-official": true,
-    "gopls-lsp@claude-plugins-official": true,
-    "i-have-adhd@i-have-adhd": true,
-    "explainer@explainer": true,
-    "pstack@cursor-plugins": true,
-    "modern-web-guidance@synced": false
-  },
-  "extraKnownMarketplaces": {
-    "openai-codex": {
-      "source": {
-        "source": "github",
-        "repo": "openai/codex-plugin-cc"
-      }
-    },
-    "a11y-specialist-skills": {
-      "source": {
-        "source": "github",
-        "repo": "masuP9/a11y-specialist-skills"
-      }
-    },
-    "i-have-adhd": {
-      "source": {
-        "source": "github",
-        "repo": "ayghri/i-have-adhd"
-      }
-    },
-    "explainer": {
-      "source": {
-        "source": "github",
-        "repo": "mizchi/explainer"
-      }
-    },
-    "cursor-plugins": {
-      "source": {
-        "source": "github",
-        "repo": "cursor/plugins"
-      }
-    }
-  },
+  "enabledPlugins": {{ $enabledPlugins | toPrettyJson | trim | replace "\n" "\n  " }},
+  "extraKnownMarketplaces": {{ $marketplaces | toPrettyJson | trim | replace "\n" "\n  " }},
   "outputStyle": "篠澤広",
   "language": "日本語",
   "sandbox": {
