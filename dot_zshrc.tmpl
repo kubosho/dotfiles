@@ -64,6 +64,9 @@ alias t="tmux"
 alias ll="eza -l --git"
 alias la="eza -la --git"
 alias lt="eza --tree --git-ignore"
+if [[ "$TERM_PROGRAM" == rex ]]; then
+  alias claude="CLAUDE_CODE_IMAGE_THUMBNAILS=1 CLAUDE_CODE_FORCE_TERMINAL_IMAGES=1 claude"
+fi
 
 # col -bx strips the overstrike sequences man uses for bold and underline, so
 # bat can highlight the page itself.
