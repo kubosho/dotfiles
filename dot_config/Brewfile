@@ -33,8 +33,6 @@ cask "alt-tab"
 cask "claude"
 # OpenAI's coding agent that runs in your terminal
 cask "codex"
-# Write, edit, and chat about your code with AI
-cask "cursor"
 # App to build and share containerised applications and microservices
 cask "docker-desktop"
 # VPN client for secure and private internet access
@@ -47,6 +45,8 @@ cask "firefox"
 cask "gcloud-cli"
 # Terminal emulator that uses platform-native UI and GPU acceleration
 cask "ghostty"
+# Write, edit, and chat about your code with AI
+cask "grok-build-app"
 # AI-powered translator
 cask "nani"
 # Knowledge base that works on top of a local folder of plain text Markdown files
