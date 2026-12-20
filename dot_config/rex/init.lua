@@ -26,9 +26,6 @@ rex.bind("repeat/shift+l", "pane.resize", { amount = 5, direction = "right" })
 -- Ghostty (~/.config/ghostty/config)
 rex.bind("cmd+0", "client.font.reset")
 
--- WezTerm (~/.config/wezterm/wezterm.lua)
-rex.bind("ctrl+t>c", "client.tab.new")
-
 local config_dir = debug.getinfo(1, "S").source:match("^@?(.*/)") or "./"
 dofile(config_dir .. "ghq.lua")
 rex.bind("cmd+n", "open_ghq_repository")
