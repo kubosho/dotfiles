@@ -11,6 +11,7 @@ pnpm-lock.yaml
 pnpm-workspace.yaml
 renovate.json
 .secretlintrc.json
+.agents/hooks/README*.md
 .agents/skills/README*.md
 
 # Local overrides
