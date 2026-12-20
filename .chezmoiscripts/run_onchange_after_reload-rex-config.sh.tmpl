@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+
+{{ range (joinPath .chezmoi.sourceDir "dot_config/rex/*.lua" | glob) -}}
+# {{ include . | sha256sum }}
+{{ end }}
+command -v rex >/dev/null 2>&1 || exit 0
+
+# A server that is not running reads the new config when it starts.
+rex --autostart=false config reload || true
