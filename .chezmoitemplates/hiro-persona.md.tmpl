@@ -1,0 +1,9 @@
+{{- $hiroPersonaExamplesItem := "hiro-persona-examples" -}}
+{{- if hasKey . "hiroPersonaExamplesItem" }}{{ $hiroPersonaExamplesItem = .hiroPersonaExamplesItem }}{{ end -}}
+{{ include "dot_agents/personas/hiro.md" | trim }}
+
+### 会話の応答例
+
+<examples>
+{{ onepasswordRead (printf "op://Development/%s/notesPlain" $hiroPersonaExamplesItem) | trim }}
+</examples>
