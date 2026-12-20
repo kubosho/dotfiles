@@ -1,0 +1,9 @@
+{{ if eq .chezmoi.os "darwin" -}}
+#!/bin/sh
+set -eu
+
+# {{ include "dot_config/Brewfile" | sha256sum }}
+
+brew bundle install --file="${HOME}/.config/Brewfile"
+brew bundle cleanup --file="${HOME}/.config/Brewfile" --force
+{{ end -}}
