@@ -83,6 +83,35 @@ gf() {
     cd "$(ghq root)/$repo"
   fi
 }
+{{- if eq .chezmoi.os "darwin" }}
+
+brew() {
+  if [[ "$1" != install ]]; then
+    command brew "$@"
+    return
+  fi
+
+  local arg type_flag=""
+  local -a names
+  for arg in "${@:2}"; do
+    case "$arg" in
+      --cask|--casks) type_flag=" --cask" ;;
+      -*) ;;
+      *) names+=("$arg") ;;
+    esac
+  done
+
+  local brewfile="$(chezmoi source-path)/dot_config/Brewfile"
+  print -u2 "brew install は実行しませんでした。"
+  print -u2 "chezmoi apply は brew bundle cleanup --force を実行するため、Brewfile に記載されていないパッケージは削除されます。"
+  print -u2 "次のコマンドで Brewfile に追加してから、chezmoi apply を実行してください。"
+  print -u2 "  brew bundle add${type_flag} ${names[*]:-<name>} --file=\"${brewfile}\""
+  print -u2 "  chezmoi apply"
+  print -u2 "Brewfile に追加せずにインストールする場合は、次のコマンドを実行してください。"
+  print -u2 "  command brew $*"
+  return 1
+}
+{{- end }}
 
 # Key bindings for history navigation
 # up-line-or-search: filters history by current input, or navigates normally if empty
