@@ -5,6 +5,11 @@
 name = {{ $gitUser.name | quote }}
 email = {{ $gitUser.email | quote }}
 
+[ui]
+# delta reads git-style diffs, so jj has to print them in that format.
+diff-formatter = ":git"
+pager = "delta"
+
 [colors]
 "diff removed token" = { bg = "#feca8b", underline = false }
 "diff added token" = { bg = "#83cbec", underline = false }

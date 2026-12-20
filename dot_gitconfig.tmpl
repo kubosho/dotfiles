@@ -71,8 +71,12 @@
 	autoCRLF = false
 	editor = hx
 	excludesfile = ~/.gitignore
+	pager = delta
 	precomposeunicode = true
 	quotepath = false
+
+[delta]
+	navigate = true
 
 [filter "lfs"]
 	clean = git-lfs clean -- %f
@@ -98,6 +102,9 @@
 
 [hub]
 	protocol = https
+
+[interactive]
+	diffFilter = delta --color-only
 
 [init]
 	defaultBranch = main
