@@ -1,2 +1,10 @@
 [editor.soft-wrap]
 enable = true
+
+[keys.normal]
+"$" = "goto_line_end"
+G = "goto_last_line"
+
+[keys.select]
+"$" = "goto_line_end"
+G = "goto_last_line"
