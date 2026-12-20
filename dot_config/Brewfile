@@ -1,16 +1,18 @@
-tap "dotenvx/brew"
+tap "dotenvx/brew", trusted: true
 tap "k1low/tap", "https://github.com/k1LoW/homebrew-tap"
+tap "microsoft/apm"
+tap "mobile-dev-inc/tap"
 tap "stablyai/orca", trusted: { casks: ["orca"] }
 # Zstandard is a real-time compression algorithm
 brew "zstd"
-# Dependency manager for AI agent configuration
-brew "apm"
 # Package acting as bridge between Node projects and their package managers
 brew "corepack"
+# Creates slide deck using Markdown and Google Slides
+brew "deck"
 # Play, record, convert, and stream select audio and video codecs
 brew "ffmpeg"
-# Interact with Google Gemini AI models from the command-line
-brew "gemini-cli"
+# Command-line fuzzy finder written in Go
+brew "fzf"
 # Distributed revision control system
 brew "git"
 # Polyglot runtime manager (asdf rust clone)
@@ -19,32 +21,64 @@ brew "mise"
 brew "mkcert"
 # Libraries for security-enabled client and server applications
 brew "nss"
+# AI agent toolkit
+brew "pi-coding-agent"
+# Search tool like grep and The Silver Searcher
+brew "ripgrep"
 # Unified AI rules management CLI tool
 brew "rulesync"
+# Fast, configurable, shell plugin manager
+brew "sheldon"
 # SQLite extension providing 256-bit AES encryption
 brew "sqlcipher"
 # Display directories as trees (with optional color/HTML output)
 brew "tree"
+# Secure dotenv—from the creator of `dotenv`
+brew "dotenvx/brew/dotenvx"
+# Agent Package Manager (APM): The NPM for AI-Native Development
+brew "microsoft/apm/apm", trusted: true
+# The easiest way to automate UI testing for your mobile app
+brew "mobile-dev-inc/tap/maestro", trusted: true
+# Password manager that keeps all passwords secure behind one password
+cask "1password"
 # Command-line interface for 1Password
 cask "1password-cli"
 # Enable Windows-like alt-tab
 cask "alt-tab"
+# Tools for building Android applications
+cask "android-studio"
+# Agent orchestration platform
+cask "antigravity"
+# Terminal interface for Antigravity agents
+cask "antigravity-cli"
+# Speech-to-text system
+cask "aqua-voice"
+# Japanese input method
+cask "azookey"
+# OpenAI's official ChatGPT desktop app
+cask "chatgpt"
 # Anthropic's official Claude AI desktop app
 cask "claude"
 # OpenAI's coding agent that runs in your terminal
 cask "codex"
+# Agentic IDE with AI agent command center
+cask "devin-desktop"
+# Voice and text chat software
+cask "discord"
 # App to build and share containerised applications and microservices
 cask "docker-desktop"
-# VPN client for secure and private internet access
-cask "expressvpn"
 # Collaborative team software
 cask "figma"
 # Web browser
 cask "firefox"
+# UI toolkit for building applications for mobile, web and desktop
+cask "flutter"
 # Set of tools to manage resources and applications hosted on Google Cloud
 cask "gcloud-cli"
 # Terminal emulator that uses platform-native UI and GPU acceleration
 cask "ghostty"
+# Web browser
+cask "google-chrome"
 # Write, edit, and chat about your code with AI
 cask "grok-build-app"
 # AI-powered translator
@@ -52,21 +86,29 @@ cask "nani"
 # Knowledge base that works on top of a local folder of plain text Markdown files
 cask "obsidian"
 # IDE for orchestrating AI coding agents across terminals and worktrees
-cask "orca"
+cask "stablyai/orca/orca"
 # Control your tools with a few keystrokes
 cask "raycast"
 # Move and resize windows using keyboard shortcuts or snap areas
 cask "rectangle"
 # Store SSH keys in the Secure Enclave
 cask "secretive"
+# Team communication and collaboration software
+cask "slack"
 # Music streaming service
 cask "spotify"
 # Native GUI tool for relational databases
 cask "tableplus"
+# Platform for 3D content
+cask "unity"
+# Management tool for Unity
+cask "unity-hub"
 # Project management app
 cask "wrike"
 # Multiplayer code editor
 cask "zed"
+# Video communication and virtual meeting platform
+cask "zoom"
 vscode "anysphere.remote-containers"
 vscode "anysphere.remote-ssh"
 vscode "astro-build.astro-vscode"
