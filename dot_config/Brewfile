@@ -107,8 +107,6 @@ cask "unity-hub"
 cask "wrike"
 # Multiplayer code editor
 cask "zed"
-# Video communication and virtual meeting platform
-cask "zoom"
 vscode "anysphere.remote-containers"
 vscode "anysphere.remote-ssh"
 vscode "astro-build.astro-vscode"
