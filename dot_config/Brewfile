@@ -15,6 +15,8 @@ brew "ffmpeg"
 brew "fzf"
 # Distributed revision control system
 brew "git"
+# Tool for glamorous shell scripts
+brew "gum"
 # Polyglot runtime manager (asdf rust clone)
 brew "mise"
 # Simple tool to make locally trusted development certificates
