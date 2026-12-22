@@ -4,6 +4,34 @@ set -eu
 
 # {{ include "dot_config/Brewfile" | sha256sum }}
 
-brew bundle install --file="${HOME}/.config/Brewfile"
-brew bundle cleanup --file="${HOME}/.config/Brewfile" --force
+brewfile="${HOME}/.config/Brewfile"
+
+list_pending_packages() {
+  gum spin --title "Checking packages" -- \
+    sh -c 'brew bundle check --verbose --file="$1" 2>&1' sh "${brewfile}" |
+    sed -nE 's/^→ (Formula|Cask) (.+) needs to be installed.*/\2/p'
+}
+
+print_brewfile_for() {
+  grep -E "^tap |^(brew|cask) \"([^\"]*/)?$1\"" "${brewfile}"
+}
+
+trap 'exit 130' INT
+
+command -v gum >/dev/null || brew install gum
+
+gum spin --title "Updating Homebrew" --show-error -- brew update --quiet
+export HOMEBREW_NO_AUTO_UPDATE=1
+
+pending_packages="$(list_pending_packages)"
+total="$(printf '%s' "${pending_packages}" | grep -c '' || true)"
+current=0
+for package in ${pending_packages}; do
+  current=$((current + 1))
+  print_brewfile_for "${package}" |
+    gum spin --title "[${current}/${total}] ${package}" -- brew bundle install --file=- || true
+done
+
+gum spin --title "Syncing extensions" --show-error -- brew bundle install --file="${brewfile}"
+brew bundle cleanup --file="${brewfile}" --force
 {{ end -}}
