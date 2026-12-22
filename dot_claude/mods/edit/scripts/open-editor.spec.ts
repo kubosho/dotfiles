@@ -1,0 +1,211 @@
+import { spawnSync } from "node:child_process";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { afterEach, beforeEach, describe, expect, test } from "vitest";
+
+const SCRIPT = fileURLToPath(new URL("./open-editor.sh", import.meta.url));
+
+const FAKE_REX = `#!/bin/sh
+case $1 in
+  api) echo '{"blocks":[]}' ;;
+  split) (cd "$REPO" && sh -euc "$WHILE_OPEN") >&2 && echo editor ;;
+esac
+`;
+
+const JJ_CONFIG = `user.name = "Test"
+user.email = "test@example.com"
+signing.behavior = "drop"
+`;
+
+const AGENT_EDITS = "printf 'agent\\n' > note.md";
+const USER_EDITS = "printf 'user\\n' > note.md";
+const HOOK_RUNS_JJ = "jj status";
+
+let sandbox: string;
+let repo: string;
+let env: NodeJS.ProcessEnv;
+
+beforeEach(() => {
+  sandbox = mkdtempSync(join(tmpdir(), "open-editor-test."));
+  repo = join(sandbox, "repo");
+  const bin = join(sandbox, "bin");
+  mkdirSync(repo);
+  mkdirSync(bin);
+  writeFileSync(join(bin, "rex"), FAKE_REX);
+  chmodSync(join(bin, "rex"), 0o755);
+  writeFileSync(join(sandbox, "jj.toml"), JJ_CONFIG);
+  env = {
+    PATH: `${bin}:${process.env.PATH}`,
+    HOME: sandbox,
+    TMPDIR: sandbox,
+    REPO: repo,
+    REX_BLOCK: "agent",
+    JJ_CONFIG: join(sandbox, "jj.toml"),
+    GIT_CONFIG_GLOBAL: "/dev/null",
+    GIT_CONFIG_NOSYSTEM: "1",
+    GIT_CEILING_DIRECTORIES: sandbox,
+    GIT_AUTHOR_NAME: "Test",
+    GIT_AUTHOR_EMAIL: "test@example.com",
+    GIT_COMMITTER_NAME: "Test",
+    GIT_COMMITTER_EMAIL: "test@example.com",
+  };
+});
+
+afterEach(() => rmSync(sandbox, { recursive: true }));
+
+const run = (command: string) => {
+  const { status, stderr } = spawnSync("sh", ["-euc", command], {
+    cwd: repo,
+    env,
+    encoding: "utf8",
+  });
+  if (status !== 0) throw new Error(`${command}\n${stderr}`);
+};
+
+const edit = (whileOpen: string[], file = "note.md") => {
+  const { status, stdout, stderr } = spawnSync("sh", [SCRIPT, join(repo, file)], {
+    cwd: sandbox,
+    env: { ...env, WHILE_OPEN: whileOpen.join("\n") },
+    encoding: "utf8",
+  });
+  if (status !== 0) throw new Error(stderr);
+  return stdout;
+};
+
+const USER_DIFF = /-base\n\+user\n$/;
+
+describe("jj", () => {
+  beforeEach(() => run("jj git init; printf 'base\\n' > note.md; jj commit -m base"));
+
+  test("agent が変更して describe し、ユーザーは編集していないなら、何も出力しない", () => {
+    expect(edit([AGENT_EDITS, "jj describe -m agent"])).toBe("");
+  });
+
+  test.each([
+    ["jj commit", ["jj commit -m agent"]],
+    ["describe のあと jj new", ["jj describe -m agent", "jj new"]],
+    ["親への squash", ["jj squash"]],
+  ])("agent の変更が %s で確定したなら、何も出力しない", (_, commands) => {
+    expect(edit([AGENT_EDITS, ...commands])).toBe("");
+  });
+
+  test("fetch したコミットの内容と同じなら、何も出力しない", () => {
+    run(
+      "git init -q ../upstream; cd ../upstream; printf 'agent\\n' > note.md; git add .; git commit -qm upstream",
+    );
+    expect(
+      edit(["jj git remote add origin ../upstream", "jj git fetch", "jj new 'remote_bookmarks()'"]),
+    ).toBe("");
+  });
+
+  test("agent の変更に説明が付いていないなら、差分を出力する", () => {
+    expect(edit([AGENT_EDITS, HOOK_RUNS_JJ])).toMatch(/\+agent\n$/);
+  });
+
+  test("ユーザーが編集したなら、差分を出力する", () => {
+    expect(edit([USER_EDITS])).toMatch(USER_DIFF);
+  });
+
+  test("ユーザーの編集が説明のない @ に取り込まれても、差分を出力する", () => {
+    expect(edit([USER_EDITS, HOOK_RUNS_JJ])).toMatch(USER_DIFF);
+  });
+
+  test("ユーザーの編集が開く前から説明のある @ に取り込まれても、差分を出力する", () => {
+    run("jj describe -m agent");
+    expect(edit([USER_EDITS, HOOK_RUNS_JJ])).toMatch(USER_DIFF);
+  });
+
+  test("ユーザーの編集が開いているあいだに説明の付いた @ に取り込まれても、差分を出力する", () => {
+    expect(edit(["jj describe -m agent", USER_EDITS, HOOK_RUNS_JJ])).toMatch(USER_DIFF);
+  });
+
+  test("ユーザーの編集を取り込んだ @ から agent が jj new で離れても、差分を出力する", () => {
+    run("jj describe -m agent");
+    expect(edit([USER_EDITS, "jj new"])).toMatch(USER_DIFF);
+  });
+
+  test.each([
+    [
+      "@ の rebase",
+      "jj new --no-edit @- -m sibling; jj rebase -r @ -o 'description(substring:sibling)'",
+    ],
+    ["親の describe", "jj describe @- -m reworded"],
+    ["説明の書き換え", "jj describe -m reworded"],
+    ["親への squash", "jj squash -u"],
+  ])("ユーザーの編集を取り込んだ @ が %s で書き換わっても、差分を出力する", (_, rewrite) => {
+    run("jj describe -m agent");
+    expect(edit([USER_EDITS, HOOK_RUNS_JJ, rewrite])).toMatch(USER_DIFF);
+  });
+
+  test("agent が describe した変更をユーザーが元に戻したなら、差分を出力する", () => {
+    run(`${AGENT_EDITS}; jj describe -m agent`);
+    expect(edit(["printf 'base\\n' > note.md", HOOK_RUNS_JJ])).toMatch(/-agent\n\+base\n$/);
+  });
+
+  test("agent が describe した変更が親の describe で書き換わっても、何も出力しない", () => {
+    expect(edit([AGENT_EDITS, "jj describe -m agent", "jj describe @- -m reworded"])).toBe("");
+  });
+
+  test("ユーザーが作った新規ファイルは、@ に取り込まれても差分を出力する", () => {
+    run("jj describe -m agent");
+    expect(edit(["echo new > new.md", HOOK_RUNS_JJ], "new.md")).toMatch(/\+new\n$/);
+  });
+
+  test("ユーザーが作った無視対象のファイルは、差分を出力する", () => {
+    run("echo ignored.md > .gitignore; jj commit -m ignore");
+    expect(edit(["echo new > ignored.md", HOOK_RUNS_JJ], "ignored.md")).toMatch(/\+new\n$/);
+  });
+
+  test("空白、引用符、日本語を含むファイル名でも、agent の確定済みの変更は出力しない", () => {
+    const file = 'メモ "a" [b].md';
+    expect(edit([`echo agent > '${file}'`, "jj commit -m agent"], file)).toBe("");
+  });
+});
+
+describe("Git", () => {
+  beforeEach(() => run("git init -q; printf 'base\\n' > note.md; git add .; git commit -qm base"));
+
+  test("agent が変更してコミットし、ユーザーは編集していないなら、何も出力しない", () => {
+    expect(edit([AGENT_EDITS, "git commit -qam agent"])).toBe("");
+  });
+
+  test("ユーザーが編集したなら、差分を出力する", () => {
+    expect(edit([USER_EDITS])).toMatch(USER_DIFF);
+  });
+
+  test("ユーザーの編集がステージされただけなら、差分を出力する", () => {
+    expect(edit([USER_EDITS, "git add ."])).toMatch(USER_DIFF);
+  });
+
+  test("ユーザーが作った未追跡のファイルは、差分を出力する", () => {
+    expect(edit(["echo new > new.md"], "new.md")).toMatch(/\+new\n$/);
+  });
+
+  test("コミットがまだないリポジトリでは、差分を出力する", () => {
+    run("rm -r .git; git init -q");
+    expect(edit([USER_EDITS])).toMatch(USER_DIFF);
+  });
+
+  test("jj のリポジトリ内にある Git のリポジトリでも、agent のコミット済みの変更は出力しない", () => {
+    writeFileSync(join(sandbox, ".gitignore"), "*\n");
+    const { status } = spawnSync("jj", ["git", "init", sandbox], { cwd: sandbox, env });
+    expect(status).toBe(0);
+    expect(edit([AGENT_EDITS, "git commit -qam agent"])).toBe("");
+  });
+});
+
+describe("VCS の管理外", () => {
+  beforeEach(() => writeFileSync(join(repo, "note.md"), "base\n"));
+
+  test("ファイルが変わったなら、差分を出力する", () => {
+    expect(edit([USER_EDITS])).toMatch(USER_DIFF);
+  });
+
+  test("ファイルが変わっていないなら、何も出力しない", () => {
+    expect(edit(["true"])).toBe("");
+    expect(readFileSync(join(repo, "note.md"), "utf8")).toBe("base\n");
+  });
+});
