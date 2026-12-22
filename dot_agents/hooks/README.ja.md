@@ -13,7 +13,7 @@ chezmoi で `~/.agents/hooks/` に配置するエージェント用の hook。Cl
 | [jj-pre-edit.sh](executable_jj-pre-edit.sh) | PreToolUse (Edit, Write) | Claude Code, Codex | jj のリポジトリのファイルを編集する前に、作業コピーに付いている説明を伝え、別の動機の変更なら `jj new` で分けるよう促す。 |
 | [jj-session-start.sh](executable_jj-session-start.sh) | SessionStart | Claude Code, Codex | 作業コピーに説明の無い変更が残っていれば、describe、abandon、`jj new` のどれにするかをユーザーに確かめるよう伝える。 |
 | [vcs-overview-session-start.sh](executable_vcs-overview-session-start.sh) | SessionStart | Claude Code, Codex | ワークスペースのルート（`mani.yaml` か `*.code-workspace` があるディレクトリ。無ければ作業ディレクトリ）の直下にあるリポジトリを、jj と git に分けて伝える。 |
-| [jj-stop-check.sh](executable_jj-stop-check.sh) | Stop | Claude Code, Codex | 作業コピーに説明の無い変更があれば終了を止め、`jj describe` を促す。 |
+| [jj-stop-check.sh](executable_jj-stop-check.sh) | Stop | Claude Code, Codex | 作業コピーに説明の無い変更があれば終了を止め、`jj describe` を促す。止めるのは1回だけで、説明を付けない理由を伝えれば終了できる。 |
 | [git-stop-check.sh](executable_git-stop-check.sh) | Stop | Claude Code, Codex | jj を使っていない git のリポジトリにコミットしていない変更があれば終了を止める。止めるのは1回だけで、コミットしない理由を伝えれば終了できる。 |
 | [pr-body-review-reminder.sh](executable_pr-body-review-reminder.sh) | PostToolUse (Bash) | Claude Code | open な PR があるブランチで `git rebase` か `git push` をしたあと、PR の本文が今のコードとベースブランチに合っているか確かめるよう促す。 |
 
