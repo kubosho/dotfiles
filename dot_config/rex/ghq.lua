@@ -17,6 +17,20 @@ local function in_repository(dir)
   return result and result.ok
 end
 
+local function unused_session_label(base)
+  local used = {}
+  for _, session in ipairs(assert(rex.call("session.list", {})).sessions or {}) do
+    used[session.label] = true
+  end
+
+  local label, number = base, 2
+  while used[label] do
+    label = base .. "-" .. number
+    number = number + 1
+  end
+  return label
+end
+
 rex.action {
   name = "open_ghq_repository",
   title = "ghq: Open repository…",
@@ -61,7 +75,10 @@ rex.action {
     if in_repository(dir) then
       assert(rex.session.new_window(window))
     else
-      local session = assert(rex.call("session.create", { initial_windows = { window } }))
+      local session = assert(rex.call("session.create", {
+        label = unused_session_label(dir:match("[^/]+$")),
+        initial_windows = { window },
+      }))
       rex.client.queue("session.select", { session_id = session.session_id })
     end
   end,
