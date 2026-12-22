@@ -41,7 +41,22 @@ if not text:
     sys.exit(0)
 
 # Code, commands, paths and URLs stay in English whatever the reply language.
-prose = re.sub(r"```.*?```", " ", text, flags=re.S)
+# A fence closes only on a line of the same character at least as long as the
+# opening one, so a ``` block nested in a ```` block stays inside it. An
+# unclosed fence runs to the end of the reply. A backtick fence cannot have a
+# backtick after it on the same line, so ```foo``` is inline code, not a fence.
+prose_lines = []
+fence = None
+for line in text.split("\n"):
+    if fence is None:
+        opening = re.match(r"\s*(`{3,}(?=[^`]*$)|~{3,})", line)
+        if opening:
+            fence = opening.group(1)
+        else:
+            prose_lines.append(line)
+    elif re.fullmatch(r"\s*" + re.escape(fence[0]) + "{" + str(len(fence)) + r",}\s*", line):
+        fence = None
+prose = "\n".join(prose_lines)
 prose = re.sub(r"`[^`\n]*`", " ", prose)
 prose = re.sub(r"https?://\S+", " ", prose)
 
