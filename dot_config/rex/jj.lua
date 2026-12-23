@@ -16,15 +16,16 @@ rex.action {
     local root = jj(cwd, "workspace", "root")
     local revset = "@ | @- | trunk() | bookmarks()"
     local revisions = jj(root, "log", "--no-graph", "-r", revset, "-T", [[
-      commit_id ++ " " ++ separate(" ",
+      commit_id ++ "\t" ++ local_bookmarks.map(|b| b.name()).join(" ") ++ "\t" ++ separate(" ",
         if(current_working_copy, "@"),
         if(self.contained_in("@-"), "@-"),
         change_id.short(7), bookmarks,
         if(description, description.first_line(), "(no description)")) ++ "\n"
     ]])
-    local items = {}
-    for id, title in revisions:gmatch("(%x+) ([^\n]+)") do
+    local items, bookmarks = {}, {}
+    for id, names, title in revisions:gmatch("(%x+)\t([^\t]*)\t([^\n]+)") do
       table.insert(items, { id = id, title = title, subtitle = id:sub(1, 7) })
+      bookmarks[id] = names:match("^%S+")
     end
     local revision = rex.ui.pick {
       title = "New Jujutsu workspace",
@@ -35,7 +36,9 @@ rex.action {
 
     local uuid = assert(rex.exec({ "uuidgen" }))
     assert(uuid.ok, uuid.stderr)
-    local name = "rex-" .. revision:sub(1, 8) .. "-" .. uuid.stdout:sub(1, 8):lower()
+    -- The name is also the directory name, so a bookmark such as feat/x must not add a directory level.
+    local label = bookmarks[revision] and bookmarks[revision]:gsub("/", "-") or revision:sub(1, 8)
+    local name = "rex-" .. label .. "-" .. uuid.stdout:sub(1, 8):lower()
     local path = root:match("(.+)/") .. "/" .. name
     jj(root, "workspace", "add", "--name", name, "-r", revision, path)
     local window = assert(rex.session.new_window {
