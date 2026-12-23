@@ -14,18 +14,22 @@ rex.action {
     local process = assert(rex.block.call("com.superlogical.terminal", "process", {}))
     local cwd = assert(process.foreground and process.foreground.cwd, "No terminal directory")
     local root = jj(cwd, "workspace", "root")
-    local revset = "@ | @- | trunk() | bookmarks()"
+    local revset = '@ | @- | trunk() | bookmarks() | remote_bookmarks(remote=exact:"origin")'
     local revisions = jj(root, "log", "--no-graph", "-r", revset, "-T", [[
-      commit_id ++ "\t" ++ local_bookmarks.map(|b| b.name()).join(" ") ++ "\t" ++ separate(" ",
-        if(current_working_copy, "@"),
-        if(self.contained_in("@-"), "@-"),
-        change_id.short(7), bookmarks,
-        if(description, description.first_line(), "(no description)")) ++ "\n"
+      commit_id
+        ++ "\t" ++ local_bookmarks.map(|b| b.name()).join(" ")
+        ++ "\t" ++ remote_bookmarks.filter(|b| b.remote() == "origin").map(|b| b.name()).join(" ")
+        ++ "\t" ++ separate(" ",
+          if(current_working_copy, "@"),
+          if(self.contained_in("@-"), "@-"),
+          change_id.short(7), bookmarks,
+          if(description, description.first_line(), "(no description)")) ++ "\n"
     ]])
     local items, bookmarks = {}, {}
-    for id, names, title in revisions:gmatch("(%x+)\t([^\t]*)\t([^\n]+)") do
-      table.insert(items, { id = id, title = title, subtitle = id:sub(1, 7) })
-      bookmarks[id] = names:match("^%S+")
+    for id, local_names, origin_names, title in revisions:gmatch("(%x+)\t([^\t]*)\t([^\t]*)\t([^\n]+)") do
+      local detail = local_names ~= "" and "local" or origin_names ~= "" and "origin" or nil
+      table.insert(items, { id = id, title = title, subtitle = id:sub(1, 7), detail = detail })
+      bookmarks[id] = local_names:match("^%S+") or origin_names:match("^%S+")
     end
     local revision = rex.ui.pick {
       title = "New Jujutsu workspace",
