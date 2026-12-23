@@ -1,15 +1,28 @@
 import type { EngineInterface, Register } from "claude-code";
 
 import { commitPrompt, parseRequest } from "./request";
-import type { EditRequest } from "./request";
+import type { FileRequest } from "./request";
 
-const COMMAND = "edit";
-const USAGE = "使い方: /edit <ファイル> [行番号]";
+const COMMANDS = [
+  {
+    name: "edit",
+    description: "ファイルを agent の右のエディタで開き、閉じたら編集をコミットする",
+  },
+  { name: "view", description: "ファイルを agent の右のエディタで、読み取り専用で開く" },
+] as const;
 
-const editThenCommit = async ($: EngineInterface, { path, line }: EditRequest): Promise<void> => {
+type Mode = (typeof COMMANDS)[number]["name"];
+
+const openEditor = async (
+  $: EngineInterface,
+  mode: Mode,
+  { path, line }: FileRequest,
+): Promise<void> => {
   const { CLAUDE_PLUGIN_ROOT } = await $.process.hookEnv();
   const script = `${CLAUDE_PLUGIN_ROOT}/scripts/open-editor.sh`;
-  const editor = $.process.spawn({ argv: ["sh", script, path, ...(line === null ? [] : [line])] });
+  const editor = $.process.spawn({
+    argv: ["sh", script, mode, path, ...(line === null ? [] : [line])],
+  });
   const output = { stdout: "", stderr: "" };
 
   for await (const { stream, text } of editor) {
@@ -29,26 +42,32 @@ const editThenCommit = async ($: EngineInterface, { path, line }: EditRequest): 
 
 export const register: Register = (on) => {
   on("session.start", async ($, e, next) => {
-    await $.command.register({
-      name: COMMAND,
-      description: "ファイルを agent の右のエディタで開き、閉じたら編集をコミットする",
-      argumentHint: "<file> [line]",
-      immediate: true,
-      isTerminalOnly: true,
-    });
+    for (const { name, description } of COMMANDS) {
+      await $.command.register({
+        name,
+        description,
+        argumentHint: "<file> [line]",
+        immediate: true,
+        isTerminalOnly: true,
+      });
+    }
 
     return next(e);
   });
 
-  on("command.run", { command: COMMAND }, async ($, e) => {
-    const request = parseRequest(e.args);
+  for (const { name } of COMMANDS) {
+    on("command.run", { command: name }, async ($, e) => {
+      const request = parseRequest(e.args);
 
-    if (request === null) {
-      return { text: USAGE, isTextDisplayOnly: true };
-    }
+      if (request === null) {
+        return { text: `使い方: /${name} <ファイル> [行番号]`, isTextDisplayOnly: true };
+      }
 
-    void editThenCommit($, request).catch((error: Error) => $.ui.toast(`/edit: ${error.message}`));
+      void openEditor($, name, request).catch((error: Error) =>
+        $.ui.toast(`/${name}: ${error.message}`),
+      );
 
-    return {};
-  });
+      return {};
+    });
+  }
 };

@@ -1,8 +1,9 @@
 #!/bin/sh
 set -eu
 : "${REX_BLOCK:?Rex のペインで実行してください}"
-path=$1
-line=${2:-}
+mode=$1
+path=$2
+line=${3:-}
 
 case $path in "~/"*) path=$HOME/${path#"~/"} ;; esac
 if [ -d "$path" ]; then
@@ -11,8 +12,18 @@ if [ -d "$path" ]; then
 fi
 dir=$(cd "$(dirname "$path")" && pwd)
 path=$dir/$(basename "$path")
+if [ "$mode" = view ]; then
+  if [ ! -e "$path" ]; then
+    echo "ファイルがありません: $path" >&2
+    exit 1
+  fi
+  if ! command -v sandbox-exec > /dev/null; then
+    echo "/view には macOS の sandbox-exec が必要です" >&2
+    exit 1
+  fi
+fi
 
-label=$(jq -rn --arg path "$path" '"edit " + $path[-120:]')
+label=$(jq -rn --arg mode "$mode" --arg path "$path" '$mode + " " + $path[-120:]')
 opened=$(rex api call -s "$REX_BLOCK" session.list_blocks '{}' |
   jq -r --arg label "$label" 'first(.blocks[] | select(.label == $label and .placement == "placed") | .block_id) // empty')
 if [ -n "$opened" ]; then
@@ -34,8 +45,13 @@ edit_then_focus_agent='
   eval "$(git var GIT_EDITOR) \"\$@\""
   rex focus "$agent" -s "$agent"
 '
+set --
+if [ "$mode" = view ]; then
+  set -- sandbox-exec -D "FILE=$(realpath "$path")" \
+    -p '(version 1)(allow default)(deny file-write* (literal (param "FILE")))'
+fi
 editor=$(rex split -b "$REX_BLOCK" --split=right --label "$label" -c "$PWD" -- \
-  sh -c "$edit_then_focus_agent" edit "$REX_BLOCK" ${line:+"+$line"} "$path")
+  "$@" sh -c "$edit_then_focus_agent" edit "$REX_BLOCK" ${line:+"+$line"} "$path")
 
 screen_has() {
   rex capture -b "$editor" -s "$REX_BLOCK" > "$snapshot_dir/screen" && grep -q "$1" "$snapshot_dir/screen"
@@ -57,6 +73,7 @@ reloader=$!
 rex wait "$editor" -s "$REX_BLOCK" > /dev/null || true
 kill "$reloader" 2> /dev/null || true
 wait "$reloader" 2> /dev/null || true
+if [ "$mode" = view ]; then exit; fi
 
 quoted() { jq -n --arg text "$1" '$text'; }
 jj_recorded() { jj --ignore-working-copy --no-pager --color=never "$@" 2> /dev/null; }

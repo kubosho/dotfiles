@@ -27,9 +27,9 @@ const stubEngine = (on: On, { stdout, stderr, code }: Exit) => {
   return seen;
 };
 
-const typed = (args: string) =>
+const typed = (args: string, command = "edit") =>
   ({
-    command: "edit",
+    command,
     args,
     origin: { kind: "composer" },
     presentation: { isFullscreen: false, columns: 120 },
@@ -46,7 +46,7 @@ test("変更せずに閉じたときは、何も表示せず、agent にも何�
   await settle(() => false);
 
   expect(result.text).toBe(undefined);
-  expect(seen.argv).toEqual([["sh", "/plugin/scripts/open-editor.sh", "README.md"]]);
+  expect(seen.argv).toEqual([["sh", "/plugin/scripts/open-editor.sh", "edit", "README.md"]]);
   expect(seen.prompts).toEqual([]);
   expect(seen.toasts).toEqual([]);
 });
@@ -56,7 +56,9 @@ test("編集して閉じたときは、差分を agent に送る", async ($, on)
   await $.command.run(typed('@"my notes.md" 42'));
   await settle(() => seen.prompts.length > 0);
 
-  expect(seen.argv).toEqual([["sh", "/plugin/scripts/open-editor.sh", "my notes.md", "42"]]);
+  expect(seen.argv).toEqual([
+    ["sh", "/plugin/scripts/open-editor.sh", "edit", "my notes.md", "42"],
+  ]);
   expect(seen.prompts.length).toBe(1);
   expect(seen.prompts[0]).toMatch(/-old\n\+new\n$/);
 });
@@ -76,4 +78,13 @@ test("ファイルを指定しないときは、使い方を表示する", async
 
   expect(result.text).toMatch(/使い方/);
   expect(seen.argv).toEqual([]);
+});
+
+test("/view は、読み取り専用で開くようスクリプトに伝える", async ($, on) => {
+  const seen = stubEngine(on, { stderr: "no file\n", code: 1 });
+  await $.command.run(typed("README.md 42", "view"));
+  await settle(() => seen.toasts.length > 0);
+
+  expect(seen.argv).toEqual([["sh", "/plugin/scripts/open-editor.sh", "view", "README.md", "42"]]);
+  expect(seen.toasts).toEqual(["/view: no file"]);
 });

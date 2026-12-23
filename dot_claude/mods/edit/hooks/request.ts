@@ -1,6 +1,6 @@
-export type EditRequest = { path: string; line: string | null };
+export type FileRequest = { path: string; line: string | null };
 
-export const parseRequest = (args: string): EditRequest | null => {
+export const parseRequest = (args: string): FileRequest | null => {
   const match = args.trim().match(/^@?(?:"([^"]+)"|(.+?))(?:\s+(\d+))?$/);
   const path = match?.[1] ?? match?.[2];
 

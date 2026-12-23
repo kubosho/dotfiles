@@ -72,7 +72,7 @@ const run = (command: string) => {
 };
 
 const edit = (whileOpen: string[], file = "note.md") => {
-  const { status, stdout, stderr } = spawnSync("sh", [SCRIPT, join(repo, file)], {
+  const { status, stdout, stderr } = spawnSync("sh", [SCRIPT, "edit", join(repo, file)], {
     cwd: sandbox,
     env: { ...env, WHILE_OPEN: whileOpen.join("\n") },
     encoding: "utf8",
@@ -218,10 +218,10 @@ describe("VCS の管理外", () => {
 
 describe("開いているあいだの外部からの変更", () => {
   const CLEAN = " NOR     note.md   1 sel  1:1\n";
-  const reloads = (screen: string, whileOpen: string) => {
+  const reloads = (screen: string, whileOpen: string, mode = "edit") => {
     writeFileSync(join(repo, "note.md"), "base\n");
     writeFileSync(join(sandbox, "screen"), screen);
-    const { status, stderr } = spawnSync("sh", [SCRIPT, join(repo, "note.md")], {
+    const { status, stderr } = spawnSync("sh", [SCRIPT, mode, join(repo, "note.md")], {
       cwd: sandbox,
       env: { ...env, WHILE_OPEN: whileOpen, OPEN_SECONDS: "2.7" },
       encoding: "utf8",
@@ -244,4 +244,36 @@ describe("開いているあいだの外部からの変更", () => {
   ])("%sあいだは、再読み込みしない", (_, screen) => {
     expect(reloads(screen, AGENT_EDITS)).toBe(0);
   });
+
+  test.runIf(process.platform === "darwin")("/view でも再読み込みする", () => {
+    expect(reloads(CLEAN, AGENT_EDITS, "view")).toBe(1);
+  });
+});
+
+describe("/view", () => {
+  const view = (file: string) =>
+    spawnSync("sh", [SCRIPT, "view", join(repo, file)], {
+      cwd: sandbox,
+      env: { ...env, WHILE_OPEN: AGENT_EDITS },
+      encoding: "utf8",
+    });
+
+  test("ファイルがなければ、理由を出力して失敗する", () => {
+    const { status, stderr } = view("missing.md");
+    expect(status).toBe(1);
+    expect(stderr).toMatch(/ファイルがありません/);
+  });
+
+  test.runIf(process.platform === "darwin")(
+    "書き込みを拒否して開き、変更があっても差分を出力しない",
+    () => {
+      writeFileSync(join(repo, "note.md"), "base\n");
+      const { status, stdout } = view("note.md");
+      expect(status).toBe(0);
+      expect(stdout).toBe("");
+      expect(readFileSync(join(sandbox, "rex.log"), "utf8")).toMatch(
+        /sandbox-exec .*deny file-write/,
+      );
+    },
+  );
 });

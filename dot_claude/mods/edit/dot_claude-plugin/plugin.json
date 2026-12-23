@@ -1,5 +1,5 @@
 {
   "name": "edit",
   "version": "0.1.0",
-  "description": "Rex で agent の右にエディタを開き、閉じたときに編集があれば agent にコミットさせる /edit"
+  "description": "Rex で agent の右にエディタを開き、閉じたときに編集があれば agent にコミットさせる /edit と、読み取り専用で開く /view"
 }
