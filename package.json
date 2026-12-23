@@ -14,7 +14,7 @@
     "@earendil-works/pi-tui": "1.10.0",
     "@secretlint/secretlint-rule-preset-recommend": "13.1.0",
     "oxfmt": "0.83.0",
-    "secretlint": "14.1.0",
+    "secretlint": "15.1.0",
     "typebox": "1.4.9",
     "vitest": "5.1.2"
   }
