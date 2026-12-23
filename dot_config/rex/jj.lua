@@ -10,7 +10,7 @@ end
 rex.action {
   name = "new_jj_workspace",
   title = "Jujutsu: New workspace…",
-  run = function()
+  run = function(ctx)
     local process = assert(rex.block.call("com.superlogical.terminal", "process", {}))
     local cwd = assert(process.foreground and process.foreground.cwd, "No terminal directory")
     local root = jj(cwd, "workspace", "root")
@@ -48,7 +48,7 @@ rex.action {
     -- Only rex do scripts receive window_closed. Keep watching after the action returns.
     assert(rex.exec.start({
       "zsh", "-c", 'exec rex do "$@"', "rex", dir .. "jj-close.lua",
-      "-s", rex.session_id, "-b", window.block_ids[1],
+      "-s", ctx.session_id, "-b", window.block_ids[1],
       "window=" .. window.window_id, "path=" .. path, "name=" .. name,
     }, { detach = true }))
   end,
