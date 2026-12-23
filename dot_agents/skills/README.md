@@ -28,6 +28,7 @@ Agent skills deployed to `~/.agents/skills/` by chezmoi. Each directory holds a 
 | --- | --- |
 | [drunk-reviewer](drunk-reviewer/SKILL.md) | Code review in the voice of a mid-career developer reviewing a PR at 2am a few beers deep, posted as inline comments in difit. |
 | [japanese-tech-writing](japanese-tech-writing/SKILL.md) | Rules for argument, restraint, and formatting in Japanese technical documents such as blog posts, design docs, and postmortems, including paragraph-level editing. |
+| [selfish-copywriter](selfish-copywriter/SKILL.md) | Writes Japanese headlines and descriptions for the user's own products, in the voice of someone who built the product because they needed it. |
 | [information-architect](information-architect/SKILL.md) | Designs or audits information architecture (sitemap, taxonomy, metadata schema, content model, navigation, labeling) as a handoff to UX/UI designers. Used only when named explicitly or called from an agent. |
 
 ## Learning and thinking

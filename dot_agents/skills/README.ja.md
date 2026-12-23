@@ -28,6 +28,7 @@ chezmoi で `~/.agents/skills/` に配置するエージェント用の skill。
 | --- | --- |
 | [drunk-reviewer](drunk-reviewer/SKILL.md) | 深夜2時に数杯飲んだ中堅開発者の口調でコードレビューをし、difit のインラインコメントとして残す。 |
 | [japanese-tech-writing](japanese-tech-writing/SKILL.md) | 技術ブログ記事、design doc、ポストモーテムなど日本語の技術文書の論証、演出の抑制、整形の規範。段落単位の編集も扱う。 |
+| [selfish-copywriter](selfish-copywriter/SKILL.md) | 自分が困ったから作った人の声で、ユーザーが自分で作ったプロダクトの日本語の見出しと説明文を書く。 |
 | [information-architect](information-architect/SKILL.md) | 情報アーキテクチャ（サイトマップ、taxonomy、メタデータスキーマ、コンテンツモデル、ナビゲーション、ラベリング）を UX/UI デザイナーへの引き継ぎ成果物として設計または監査する。skill 名を明示したときか、エージェントから呼ばれたときだけ使う。 |
 
 ## 学習と思考
