@@ -1,7 +1,11 @@
 [editor.soft-wrap]
 enable = true
 
+[editor.statusline]
+left = ["mode", "file-modification-indicator", "read-only-indicator", "spinner", "file-name"]
+
 [keys.normal]
+F5 = [":reload", ":echo Reloaded from disk"]
 "$" = "goto_line_end"
 G = "goto_last_line"
 

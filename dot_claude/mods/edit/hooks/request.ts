@@ -7,7 +7,9 @@ export const parseRequest = (args: string): EditRequest | null => {
   return path === undefined ? null : { path, line: match?.[3] ?? null };
 };
 
-export const commitPrompt = (diff: string): string => `Commit only these edits, which the user made with /edit. Leave out the Co-Authored-By trailer, because the user is the only author. Report the commit in one line in your conversational style, then put this on the next line:
+export const commitPrompt = (
+  diff: string,
+): string => `Commit only these edits, which the user made with /edit. Leave out the Co-Authored-By trailer, because the user is the only author. Report the commit in one line in your conversational style, then put this on the next line:
 
 <commit ID>｜<subject>
 

@@ -25,6 +25,9 @@ trap 'rm -r "$snapshot_dir"' EXIT
 if [ -e "$path" ]; then cp "$path" "$snapshot_dir/before"; fi
 opened_at=$(date +%Y-%m-%dT%H:%M:%S%z)
 
+content_id() { cksum 2> /dev/null < "$path"; }
+content_at_open=$(content_id) || content_at_open=
+
 edit_then_focus_agent='
   agent=$1
   shift
@@ -33,7 +36,27 @@ edit_then_focus_agent='
 '
 editor=$(rex split -b "$REX_BLOCK" --split=right --label "$label" -c "$PWD" -- \
   sh -c "$edit_then_focus_agent" edit "$REX_BLOCK" ${line:+"+$line"} "$path")
+
+screen_has() {
+  rex capture -b "$editor" -s "$REX_BLOCK" > "$snapshot_dir/screen" && grep -q "$1" "$snapshot_dir/screen"
+}
+reload_external_changes() {
+  loaded=$content_at_open
+  normal_mode_without_unsaved_edits='^ NOR    '
+  while sleep 1; do
+    current=$(content_id) || continue
+    if [ "$current" = "$loaded" ]; then continue; fi
+    screen_has "$normal_mode_without_unsaved_edits" || continue
+    rex send-key -b "$editor" -s "$REX_BLOCK" f5 || continue
+    sleep 0.2
+    if screen_has '^Reloaded from disk'; then loaded=$current; fi
+  done
+}
+reload_external_changes > /dev/null 2>&1 &
+reloader=$!
 rex wait "$editor" -s "$REX_BLOCK" > /dev/null || true
+kill "$reloader" 2> /dev/null || true
+wait "$reloader" 2> /dev/null || true
 
 quoted() { jq -n --arg text "$1" '$text'; }
 jj_recorded() { jj --ignore-working-copy --no-pager --color=never "$@" 2> /dev/null; }

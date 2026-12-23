@@ -11,7 +11,10 @@ const SCRIPT = fileURLToPath(new URL("./open-editor.sh", import.meta.url));
 const FAKE_REX = `#!/bin/sh
 case $1 in
   api) echo '{"blocks":[]}' ;;
-  split) (cd "$REPO" && sh -euc "$WHILE_OPEN") >&2 && echo editor ;;
+  split) echo "$*" >> "$REX_LOG"; (cd "$REPO" && sh -euc "$WHILE_OPEN") >&2 && echo editor ;;
+  capture) cat "$SCREEN" ;;
+  send-key) echo "$*" >> "$REX_LOG"; echo 'Reloaded from disk' >> "$SCREEN" ;;
+  wait) sleep "$OPEN_SECONDS" ;;
 esac
 `;
 
@@ -43,6 +46,9 @@ beforeEach(() => {
     TMPDIR: sandbox,
     REPO: repo,
     REX_BLOCK: "agent",
+    OPEN_SECONDS: "0",
+    REX_LOG: join(sandbox, "rex.log"),
+    SCREEN: join(sandbox, "screen"),
     JJ_CONFIG: join(sandbox, "jj.toml"),
     GIT_CONFIG_GLOBAL: "/dev/null",
     GIT_CONFIG_NOSYSTEM: "1",
@@ -207,5 +213,35 @@ describe("VCS の管理外", () => {
   test("ファイルが変わっていないなら、何も出力しない", () => {
     expect(edit(["true"])).toBe("");
     expect(readFileSync(join(repo, "note.md"), "utf8")).toBe("base\n");
+  });
+});
+
+describe("開いているあいだの外部からの変更", () => {
+  const CLEAN = " NOR     note.md   1 sel  1:1\n";
+  const reloads = (screen: string, whileOpen: string) => {
+    writeFileSync(join(repo, "note.md"), "base\n");
+    writeFileSync(join(sandbox, "screen"), screen);
+    const { status, stderr } = spawnSync("sh", [SCRIPT, join(repo, "note.md")], {
+      cwd: sandbox,
+      env: { ...env, WHILE_OPEN: whileOpen, OPEN_SECONDS: "2.7" },
+      encoding: "utf8",
+    });
+    if (status !== 0) throw new Error(stderr);
+    return readFileSync(join(sandbox, "rex.log"), "utf8").match(/^send-key .* f5$/gm)?.length ?? 0;
+  };
+
+  test("未保存の編集がない Normal モードなら、1 回だけ再読み込みする", () => {
+    expect(reloads(CLEAN, AGENT_EDITS)).toBe(1);
+  });
+
+  test("変更がなければ、再読み込みしない", () => {
+    expect(reloads(CLEAN, "true")).toBe(0);
+  });
+
+  test.each([
+    ["未保存の編集がある", " NOR [+] note.md   1 sel  1:1\n"],
+    ["Insert モードの", " INS     note.md   1 sel  1:1\n"],
+  ])("%sあいだは、再読み込みしない", (_, screen) => {
+    expect(reloads(screen, AGENT_EDITS)).toBe(0);
   });
 });
