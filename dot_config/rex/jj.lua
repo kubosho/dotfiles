@@ -43,7 +43,13 @@ rex.action {
     -- The name is also the directory name, so a bookmark such as feat/x must not add a directory level.
     local label = bookmarks[revision] and bookmarks[revision]:gsub("/", "-") or revision:sub(1, 8)
     local name = "rex-" .. label .. "-" .. uuid.stdout:sub(1, 8):lower()
-    local path = root:match("(.+)/") .. "/" .. name
+    local repo = jj(root, "workspace", "root", "--name", "default"):match("[^/]+$")
+    local parent = assert(rex.exec({ "zsh", "-c", [[
+      parent="${XDG_DATA_HOME:-$HOME/.local/share}/jj/workspaces/$1"
+      mkdir -p "$parent" && printf %s "$parent"
+    ]], "zsh", repo }))
+    assert(parent.ok, parent.stderr)
+    local path = parent.stdout .. "/" .. name
     jj(root, "workspace", "add", "--name", name, "-r", revision, path)
     local window = assert(rex.session.new_window {
       layout = rex.layout.block {
