@@ -46,8 +46,12 @@ rex.action {
     })
 
     -- Only rex do scripts receive window_closed. Keep watching after the action returns.
+    -- rex is not on PATH when a keyboard shortcut runs this action.
+    -- This directory is the REX_BIN_DIR value that Rex sets in its terminals.
     assert(rex.exec.start({
-      "zsh", "-c", 'exec rex do "$@"', "rex", dir .. "jj-close.lua",
+      "zsh", "-c",
+      'exec "$HOME/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex" do "$@"',
+      "rex", dir .. "jj-close.lua",
       "-s", ctx.session_id, "-b", window.block_ids[1],
       "window=" .. window.window_id, "path=" .. path, "name=" .. name,
     }, { detach = true }))
