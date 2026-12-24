@@ -33,7 +33,8 @@ fi
 
 snapshot_dir=$(mktemp -d "${TMPDIR:-/tmp}/edit.XXXXXX")
 trap 'rm -r "$snapshot_dir"' EXIT
-if [ -e "$path" ]; then cp "$path" "$snapshot_dir/before"; fi
+if [ -e "$path" ]; then cp "$path" "$snapshot_dir/before"; else : > "$snapshot_dir/before"; fi
+printf '%s\n' "$path" > "$snapshot_dir/path"
 opened_at=$(date +%Y-%m-%dT%H:%M:%S%z)
 
 content_id() { cksum 2> /dev/null < "$path"; }

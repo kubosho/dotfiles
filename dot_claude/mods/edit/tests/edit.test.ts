@@ -4,7 +4,12 @@ import type { On } from "claude-code";
 type Exit = { stdout?: string; stderr?: string; code: number };
 
 const stubEngine = (on: On, { stdout, stderr, code }: Exit) => {
-  const seen = { argv: [] as string[][], prompts: [] as string[], toasts: [] as string[] };
+  const seen = {
+    argv: [] as string[][],
+    runs: [] as { argv: string[]; stdin: string | undefined }[],
+    prompts: [] as string[],
+    toasts: [] as string[],
+  };
 
   on("session.start", (_, e) => ({ cwd: e.cwd }));
   on("command.register", (_, e) => ({ value: { command: e.name } }));
@@ -14,6 +19,18 @@ const stubEngine = (on: On, { stdout, stderr, code }: Exit) => {
     if (stdout !== undefined) yield { stream: "stdout", text: stdout };
     if (stderr !== undefined) yield { stream: "stderr", text: stderr };
     return { value: { code, signal: null } };
+  });
+  on("process.run", (_, e) => {
+    seen.runs.push({ argv: [...e.argv], stdin: e.init?.stdin });
+    return {
+      value: {
+        exitCode: 0,
+        stdout: "",
+        stderr: "",
+        isStdoutTruncated: false,
+        isStderrTruncated: false,
+      },
+    };
   });
   on("prompt.submit", (_, e) => {
     seen.prompts.push(e.text);
@@ -87,4 +104,45 @@ test("/view は、読み取り専用で開くようスクリプトに伝える",
 
   expect(seen.argv).toEqual([["sh", "/plugin/scripts/open-editor.sh", "view", "README.md", "42"]]);
   expect(seen.toasts).toEqual(["/view: no file"]);
+});
+
+test("agent が Edit で変更したら、変更前の内容をスクリプトに渡し、Edit の結果はそのまま返す", async ($, on) => {
+  const seen = stubEngine(on, { code: 0 });
+  const edited = {
+    filePath: "/repo/note.md",
+    oldString: "base",
+    newString: "agent",
+    originalFile: "base\n",
+    structuredPatch: [],
+    userModified: false,
+    replaceAll: false,
+  };
+  on("tool.run", { tool: "Edit" }, () => ({ result: edited }));
+
+  const { result } = await $.tool.call({
+    tool: "Edit",
+    file_path: "/repo/note.md",
+    old_string: "base",
+    new_string: "agent",
+  });
+
+  expect(result).toEqual(edited);
+  expect(seen.runs).toEqual([
+    { argv: ["sh", "/plugin/scripts/exclude-agent-edit.sh", "/repo/note.md"], stdin: "base\n" },
+  ]);
+});
+
+test("agent の Edit が拒否されたら、スクリプトを実行しない", async ($, on) => {
+  const seen = stubEngine(on, { code: 0 });
+  on("tool.run", { tool: "Edit" }, () => ({ deny: "no" }));
+
+  const { isError } = await $.tool.call({
+    tool: "Edit",
+    file_path: "/repo/note.md",
+    old_string: "base",
+    new_string: "agent",
+  });
+
+  expect(isError).toBe(true);
+  expect(seen.runs).toEqual([]);
 });

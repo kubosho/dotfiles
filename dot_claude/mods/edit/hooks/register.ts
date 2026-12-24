@@ -55,6 +55,22 @@ export const register: Register = (on) => {
     return next(e);
   });
 
+  on("tool.run", { tool: ["Edit", "Write"] }, async ($, e, next) => {
+    const ran = await next(e);
+
+    if (ran.deny === undefined && !ran.isError) {
+      const { filePath, originalFile } = ran.result;
+      const { CLAUDE_PLUGIN_ROOT } = await $.process.hookEnv();
+      const script = `${CLAUDE_PLUGIN_ROOT}/scripts/exclude-agent-edit.sh`;
+
+      await $.process
+        .run(["sh", script, filePath], { stdin: originalFile ?? "" })
+        .catch((error: Error) => $.ui.toast(`/edit: ${error.message}`));
+    }
+
+    return ran;
+  });
+
   for (const { name } of COMMANDS) {
     on("command.run", { command: name }, async ($, e) => {
       const request = parseRequest(e.args);

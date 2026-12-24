@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 
 const SCRIPT = fileURLToPath(new URL("./open-editor.sh", import.meta.url));
+const EXCLUDE_AGENT_EDIT = fileURLToPath(new URL("./exclude-agent-edit.sh", import.meta.url));
 
 const FAKE_REX = `#!/bin/sh
 case $1 in
@@ -26,6 +27,11 @@ signing.behavior = "drop"
 const AGENT_EDITS = "printf 'agent\\n' > note.md";
 const USER_EDITS = "printf 'user\\n' > note.md";
 const HOOK_RUNS_JJ = "jj status";
+const agentUsesEditTool = (command: string, file = "note.md") => `
+  if [ -e ${file} ]; then cp ${file} "$TMPDIR/original"; else : > "$TMPDIR/original"; fi
+  ${command}
+  sh '${EXCLUDE_AGENT_EDIT}' "$PWD/${file}" < "$TMPDIR/original"
+`;
 
 let sandbox: string;
 let repo: string;
@@ -155,6 +161,10 @@ describe("jj", () => {
     expect(edit([AGENT_EDITS, "jj describe -m agent", "jj describe @- -m reworded"])).toBe("");
   });
 
+  test("agent が jj new -m のあとに Edit で変更したなら、@ に取り込まれても何も出力しない", () => {
+    expect(edit(["jj new -m agent", agentUsesEditTool(AGENT_EDITS), HOOK_RUNS_JJ])).toBe("");
+  });
+
   test("ユーザーが作った新規ファイルは、@ に取り込まれても差分を出力する", () => {
     run("jj describe -m agent");
     expect(edit(["echo new > new.md", HOOK_RUNS_JJ], "new.md")).toMatch(/\+new\n$/);
@@ -213,6 +223,56 @@ describe("VCS の管理外", () => {
   test("ファイルが変わっていないなら、何も出力しない", () => {
     expect(edit(["true"])).toBe("");
     expect(readFileSync(join(repo, "note.md"), "utf8")).toBe("base\n");
+  });
+});
+
+describe("開いているあいだの agent の Edit や Write", () => {
+  const AGENT_EDITS_FIRST_LINE = agentUsesEditTool("sed -i.bak 's/^first$/agent/' note.md");
+  const USER_EDITS_LAST_LINE = "sed -i.bak 's/^last$/user/' note.md";
+
+  beforeEach(() => writeFileSync(join(repo, "note.md"), "first\n2\n3\n4\nlast\n"));
+
+  test.each([
+    ["agent、ユーザー", [AGENT_EDITS_FIRST_LINE, USER_EDITS_LAST_LINE]],
+    ["ユーザー、agent", [USER_EDITS_LAST_LINE, AGENT_EDITS_FIRST_LINE]],
+  ])("%s の順に別の行を変更したなら、ユーザーの変更だけを出力する", (_, commands) => {
+    const diff = edit(commands);
+    expect(diff.match(/^[-+](?![-+]).*$/gm)).toEqual(["-last", "+user"]);
+  });
+
+  test("ユーザーの編集を agent が元に戻したなら、何も出力しない", () => {
+    const revert = agentUsesEditTool("sed -i.bak 's/^user$/last/' note.md");
+    expect(edit([USER_EDITS_LAST_LINE, revert])).toBe("");
+  });
+
+  test("agent が新規ファイルを作ったなら、何も出力しない", () => {
+    expect(edit([agentUsesEditTool("echo new > new.md", "new.md")], "new.md")).toBe("");
+  });
+
+  test("シンボリックリンクで開いたファイルを実体のパスで変更したなら、何も出力しない", () => {
+    run("ln -s note.md link.md");
+    expect(edit([AGENT_EDITS_FIRST_LINE], "link.md")).toBe("");
+  });
+
+  test("ユーザーの編集した行を agent がさらに変更したなら、両方の変更を出力する", () => {
+    const overwrite = agentUsesEditTool("sed -i.bak 's/^user$/agent/' note.md");
+    expect(edit([USER_EDITS_LAST_LINE, overwrite])).toMatch(/-last\n\+agent\n$/);
+  });
+
+  test("スナップショットの場所がシンボリックリンクなら、リンク先のファイルを書き換えない", () => {
+    run(`
+      mkdir ../planted
+      echo "$PWD/note.md" > ../planted/path
+      cp note.md ../planted/before
+      ln -s planted ../edit.planted
+      ${AGENT_EDITS_FIRST_LINE}
+    `);
+    expect(readFileSync(join(sandbox, "planted", "before"), "utf8")).toBe("first\n2\n3\n4\nlast\n");
+  });
+
+  test("agent が別のファイルを変更しても、ユーザーの変更を出力する", () => {
+    const editOther = agentUsesEditTool("echo agent > other.md", "other.md");
+    expect(edit([USER_EDITS_LAST_LINE, editOther])).toMatch(/-last\n\+user\n$/);
   });
 });
 
