@@ -6,7 +6,7 @@ type Exit = { stdout?: string; stderr?: string; code: number };
 const stubEngine = (on: On, { stdout, stderr, code }: Exit) => {
   const seen = {
     argv: [] as string[][],
-    runs: [] as { argv: string[]; stdin: string | undefined }[],
+    runs: [] as string[][],
     prompts: [] as string[],
     toasts: [] as string[],
   };
@@ -21,7 +21,7 @@ const stubEngine = (on: On, { stdout, stderr, code }: Exit) => {
     return { value: { code, signal: null } };
   });
   on("process.run", (_, e) => {
-    seen.runs.push({ argv: [...e.argv], stdin: e.init?.stdin });
+    seen.runs.push([...e.argv]);
     return {
       value: {
         exitCode: 0,
@@ -106,7 +106,7 @@ test("/view は、読み取り専用で開くようスクリプトに伝える",
   expect(seen.toasts).toEqual(["/view: no file"]);
 });
 
-test("agent が Edit で変更したら、変更前の内容をスクリプトに渡し、Edit の結果はそのまま返す", async ($, on) => {
+test("agent のツールの実行前と実行後に、同じ呼び出しの ID をスクリプトに渡す", async ($, on) => {
   const seen = stubEngine(on, { code: 0 });
   const edited = {
     filePath: "/repo/note.md",
@@ -117,10 +117,14 @@ test("agent が Edit で変更したら、変更前の内容をスクリプト�
     userModified: false,
     replaceAll: false,
   };
-  on("tool.run", { tool: "Edit" }, () => ({ result: edited }));
+  on("tool.run", { tool: "Edit" }, () => {
+    seen.runs.push(["Edit"]);
+    return { result: edited };
+  });
 
   const { result } = await $.tool.call({
     tool: "Edit",
+    tool_use_id: "toolu_1",
     file_path: "/repo/note.md",
     old_string: "base",
     new_string: "agent",
@@ -128,21 +132,18 @@ test("agent が Edit で変更したら、変更前の内容をスクリプト�
 
   expect(result).toEqual(edited);
   expect(seen.runs).toEqual([
-    { argv: ["sh", "/plugin/scripts/exclude-agent-edit.sh", "/repo/note.md"], stdin: "base\n" },
+    ["sh", "/plugin/scripts/exclude-agent-edit.sh", "before", "toolu_1"],
+    ["Edit"],
+    ["sh", "/plugin/scripts/exclude-agent-edit.sh", "after", "toolu_1"],
   ]);
 });
 
-test("agent の Edit が拒否されたら、スクリプトを実行しない", async ($, on) => {
+test("agent の Bash が失敗しても、実行後のスクリプトを実行する", async ($, on) => {
   const seen = stubEngine(on, { code: 0 });
-  on("tool.run", { tool: "Edit" }, () => ({ deny: "no" }));
+  on("tool.run", { tool: "Bash" }, () => ({ deny: "exit 1" }));
 
-  const { isError } = await $.tool.call({
-    tool: "Edit",
-    file_path: "/repo/note.md",
-    old_string: "base",
-    new_string: "agent",
-  });
+  const { isError } = await $.tool.call({ tool: "Bash", tool_use_id: "toolu_1", command: "false" });
 
   expect(isError).toBe(true);
-  expect(seen.runs).toEqual([]);
+  expect(seen.runs.map(([, , phase]) => phase)).toEqual(["before", "after"]);
 });

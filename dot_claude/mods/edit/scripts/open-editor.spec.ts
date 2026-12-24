@@ -27,10 +27,10 @@ signing.behavior = "drop"
 const AGENT_EDITS = "printf 'agent\\n' > note.md";
 const USER_EDITS = "printf 'user\\n' > note.md";
 const HOOK_RUNS_JJ = "jj status";
-const agentUsesEditTool = (command: string, file = "note.md") => `
-  if [ -e ${file} ]; then cp ${file} "$TMPDIR/original"; else : > "$TMPDIR/original"; fi
+const agentRunsTool = (command: string, call = "call") => `
+  sh '${EXCLUDE_AGENT_EDIT}' before ${call}
   ${command}
-  sh '${EXCLUDE_AGENT_EDIT}' "$PWD/${file}" < "$TMPDIR/original"
+  sh '${EXCLUDE_AGENT_EDIT}' after ${call}
 `;
 
 let sandbox: string;
@@ -161,8 +161,14 @@ describe("jj", () => {
     expect(edit([AGENT_EDITS, "jj describe -m agent", "jj describe @- -m reworded"])).toBe("");
   });
 
-  test("agent が jj new -m のあとに Edit で変更したなら、@ に取り込まれても何も出力しない", () => {
-    expect(edit(["jj new -m agent", agentUsesEditTool(AGENT_EDITS), HOOK_RUNS_JJ])).toBe("");
+  test("agent が jj new -m のあとにツールで変更したなら、@ に取り込まれても何も出力しない", () => {
+    expect(edit(["jj new -m agent", agentRunsTool(AGENT_EDITS), HOOK_RUNS_JJ])).toBe("");
+  });
+
+  test("agent が describe のあとにツールで変更し直したなら、@ に取り込まれても何も出力しない", () => {
+    const describe = agentRunsTool(`${AGENT_EDITS}; jj describe -m agent`);
+    const editAgain = agentRunsTool("echo again > note.md; jj status");
+    expect(edit([describe, editAgain])).toBe("");
   });
 
   test("ユーザーが作った新規ファイルは、@ に取り込まれても差分を出力する", () => {
@@ -226,8 +232,8 @@ describe("VCS の管理外", () => {
   });
 });
 
-describe("開いているあいだの agent の Edit や Write", () => {
-  const AGENT_EDITS_FIRST_LINE = agentUsesEditTool("sed -i.bak 's/^first$/agent/' note.md");
+describe("開いているあいだの agent のツールの実行", () => {
+  const AGENT_EDITS_FIRST_LINE = agentRunsTool("sed -i.bak 's/^first$/agent/' note.md");
   const USER_EDITS_LAST_LINE = "sed -i.bak 's/^last$/user/' note.md";
 
   beforeEach(() => writeFileSync(join(repo, "note.md"), "first\n2\n3\n4\nlast\n"));
@@ -241,12 +247,12 @@ describe("開いているあいだの agent の Edit や Write", () => {
   });
 
   test("ユーザーの編集を agent が元に戻したなら、何も出力しない", () => {
-    const revert = agentUsesEditTool("sed -i.bak 's/^user$/last/' note.md");
+    const revert = agentRunsTool("sed -i.bak 's/^user$/last/' note.md");
     expect(edit([USER_EDITS_LAST_LINE, revert])).toBe("");
   });
 
   test("agent が新規ファイルを作ったなら、何も出力しない", () => {
-    expect(edit([agentUsesEditTool("echo new > new.md", "new.md")], "new.md")).toBe("");
+    expect(edit([agentRunsTool("echo new > new.md")], "new.md")).toBe("");
   });
 
   test("シンボリックリンクで開いたファイルを実体のパスで変更したなら、何も出力しない", () => {
@@ -255,8 +261,19 @@ describe("開いているあいだの agent の Edit や Write", () => {
   });
 
   test("ユーザーの編集した行を agent がさらに変更したなら、両方の変更を出力する", () => {
-    const overwrite = agentUsesEditTool("sed -i.bak 's/^user$/agent/' note.md");
+    const overwrite = agentRunsTool("sed -i.bak 's/^user$/agent/' note.md");
     expect(edit([USER_EDITS_LAST_LINE, overwrite])).toMatch(/-last\n\+agent\n$/);
+  });
+
+  test("2つのツールの実行が重なっても、ユーザーの変更だけを出力する", () => {
+    const editSecondLine = agentRunsTool("sed -i.bak 's/^2$/agent/' note.md", "inner");
+    const overlapping = agentRunsTool(`sed -i.bak 's/^first$/agent/' note.md; ${editSecondLine}`);
+    const diff = edit([overlapping, USER_EDITS_LAST_LINE]);
+    expect(diff.match(/^[-+](?![-+]).*$/gm)).toEqual(["-last", "+user"]);
+  });
+
+  test("agent がファイルを消したなら、削除を出力する", () => {
+    expect(edit([agentRunsTool("rm note.md")])).toMatch(/^-last$/m);
   });
 
   test("スナップショットの場所がシンボリックリンクなら、リンク先のファイルを書き換えない", () => {
@@ -271,7 +288,7 @@ describe("開いているあいだの agent の Edit や Write", () => {
   });
 
   test("agent が別のファイルを変更しても、ユーザーの変更を出力する", () => {
-    const editOther = agentUsesEditTool("echo agent > other.md", "other.md");
+    const editOther = agentRunsTool("echo agent > other.md");
     expect(edit([USER_EDITS_LAST_LINE, editOther])).toMatch(/-last\n\+user\n$/);
   });
 });
