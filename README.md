@@ -1,6 +1,6 @@
 # .files
 
-Personal dotfiles managed by [chezmoi](https://www.chezmoi.io/).
+My personal dotfiles, managed with [chezmoi](https://www.chezmoi.io/).
 
 ## Setup
 
