@@ -30,7 +30,7 @@ python = "3.15.3"
 ripgrep = "16.0.0"
 rust = "1.100.1"
 "cargo:sheldon" = { version = "0.8.6", features = "vendored" }
-starship = "1.28.0"
+starship = "1.28.1"
 terraform = "1.17.3"
 zoxide = "0.11.0"
 
