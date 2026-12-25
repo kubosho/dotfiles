@@ -23,9 +23,3 @@ chezmoi で `~/.agents/hooks/` に配置するエージェント用の hook。Cl
 | --- | --- | --- | --- |
 | [japanese-reply-check.sh](executable_japanese-reply-check.sh) | Stop | Claude Code | 最後の返答が主に英語で書かれていれば終了を止め、日本語で書き直させる。コードブロック、インラインコード、URL を除いた英字が30文字以上あり、日本語の文字数の2倍より多いときに英語と判定する。止めるのは1回だけ。長い作業のあとに返答が英語へ戻る問題（[anthropics/claude-code#96326](https://github.com/anthropics/claude-code/issues/96326)）への対策。 |
 | [unverified-claim-check.mts](executable_unverified-claim-check.mts) | Stop | Claude Code | 最後の返答に「確認していない」「推測」など未確認であることを示す記述があれば終了を止め、公式ドキュメントやソースの URL と引用で裏付けさせる。ユーザーが検索せずに答えるよう頼んでいる間は止めない。 |
-
-## コマンドの実行
-
-| Hook | イベント | エージェント | 説明 |
-| --- | --- | --- | --- |
-| [output-truncation-guard.mts](executable_output-truncation-guard.mts) | PreToolUse (Bash) | Claude Code, Codex | `head`、`tail`、`sed -n 1,10p`、`grep -m` などで出力を途中で切るコマンドを止め、出力全体をファイルに保存してから検索するよう促す。`SKILL.md` などの指示ファイルを途中までしか読まないコマンドも止める。判定は [output-truncation.mts](output-truncation.mts) で行う。 |

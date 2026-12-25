@@ -1,1 +1,0 @@
-../../.agents/hooks/output-truncation-guard.mts
