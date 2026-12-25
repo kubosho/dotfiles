@@ -23,9 +23,3 @@ Agent hooks deployed to `~/.agents/hooks/` by chezmoi. Claude Code calls them th
 | --- | --- | --- | --- |
 | [japanese-reply-check.sh](executable_japanese-reply-check.sh) | Stop | Claude Code | Blocks stopping when the last reply is written mostly in English, and asks for it to be rewritten in Japanese. A reply counts as English when, outside code blocks, inline code, and URLs, it has at least 30 Latin letters and more than twice as many Latin letters as Japanese characters. It blocks only once. A workaround for replies drifting back into English after long tasks ([anthropics/claude-code#96326](https://github.com/anthropics/claude-code/issues/96326)). |
 | [unverified-claim-check.mts](executable_unverified-claim-check.mts) | Stop | Claude Code | Blocks stopping when the last reply says a point was not verified (for example "not verified" or a guess), and asks for the exact URL and a quote from the official documentation or the source. It does not block while the user has asked for an answer without searching. |
-
-## Command execution
-
-| Hook | Event | Agents | Description |
-| --- | --- | --- | --- |
-| [output-truncation-guard.mts](executable_output-truncation-guard.mts) | PreToolUse (Bash) | Claude Code, Codex | Blocks commands that cut output short with `head`, `tail`, `sed -n 1,10p`, `grep -m`, and similar, and asks the agent to save the whole output to a file and search it. It also blocks commands that read only part of an instruction file such as `SKILL.md`. The detection lives in [output-truncation.mts](output-truncation.mts). |
