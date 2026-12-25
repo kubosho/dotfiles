@@ -3,12 +3,8 @@ personality = "none"
 {{ dict "developer_instructions" (includeTemplate "hiro-persona.md.tmpl" .) | toToml }}
 
 service_tier = "default"
-sandbox_mode = "workspace-write"
 web_search = "indexed"
-
-{{- if not (stat (joinPath .chezmoi.sourceDir "dot_codex/private_config.local.toml")) }}
 default_permissions = "workspace-with-dev-tools"
-{{- end }}
 
 [permissions.workspace-with-dev-tools]
 extends = ":workspace"
@@ -38,6 +34,9 @@ mode = "limited"
 "raw.githubusercontent.com" = "allow"
 "stackoverflow.com" = "allow"
 "zenn.dev" = "allow"
+
+[permissions.workspace-with-dev-tools.network.unix_sockets]
+"{{ joinPath .chezmoi.homeDir ".local/share/toi/toi.sock" }}" = "allow"
 
 [tui]
 session_picker_view = "comfortable"
@@ -77,6 +76,7 @@ hooks = true
 js_repl = false
 memories = false
 chronicle = false
+network_proxy = true
 
 [memories]
 generate_memories = false

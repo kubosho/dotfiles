@@ -5,7 +5,8 @@
 {{- if stat (joinPath .chezmoi.sourceDir "dot_codex/private_config.local.toml") -}}
 {{- $local = include "dot_codex/private_config.local.toml" | fromToml -}}
 {{- end -}}
-{{- $updated := mustMergeOverwrite (deepCopy $current) $common $local -}}
+{{- $preserved := omit $current "sandbox_mode" -}}
+{{- $updated := mustMergeOverwrite (deepCopy $preserved) $common $local -}}
 {{- if deepEqual $current $updated -}}
 {{- .chezmoi.stdin -}}
 {{- else -}}
