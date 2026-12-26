@@ -9,9 +9,9 @@
     "test": "vitest run --exclude 'dot_claude/mods/*/tests/**'"
   },
   "devDependencies": {
-    "@earendil-works/pi-ai": "1.10.0",
-    "@earendil-works/pi-coding-agent": "1.10.0",
-    "@earendil-works/pi-tui": "1.10.0",
+    "@earendil-works/pi-ai": "1.11.0",
+    "@earendil-works/pi-coding-agent": "1.11.0",
+    "@earendil-works/pi-tui": "1.11.0",
     "@secretlint/secretlint-rule-preset-recommend": "13.1.0",
     "oxfmt": "0.83.0",
     "secretlint": "15.1.0",
