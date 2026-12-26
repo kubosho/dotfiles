@@ -13,6 +13,7 @@ Agent skills deployed to `~/.agents/skills/` by chezmoi. Each directory holds a 
 | [decision-list](decision-list/SKILL.md) | Lists what the user has to decide, taken from the recent conversation and from delegated agents' reports, as an Artifact page with a diagram and an answer field per decision. |
 | [task-register](task-register/SKILL.md) | Creates a draft task file in Obsidian's `91_Tasks/Lists` from a description, for work to park instead of doing now. |
 | [pr-screenshot](pr-screenshot/SKILL.md) | Checks UI changes on the actual screen, takes a screenshot per state, and attaches them to the PR with `gh --attach`. |
+| [toi](toi/SKILL.md) | Records progress and finished work with the toi CLI, following the guide printed by `toi skill`. |
 
 ## Version control
 

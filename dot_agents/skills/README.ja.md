@@ -13,6 +13,7 @@ chezmoi で `~/.agents/skills/` に配置するエージェント用の skill。
 | [decision-list](decision-list/SKILL.md) | 直近の会話や委譲先エージェントの報告から、ユーザーが判断すべき事項を抜き出し、判断ごとに図と回答欄を持つ Artifact ページにする。 |
 | [task-register](task-register/SKILL.md) | 説明文から、Obsidian の `91_Tasks/Lists` にタスクファイルの下書きを作る。今すぐ着手せず記録しておきたい作業に使う。 |
 | [pr-screenshot](pr-screenshot/SKILL.md) | UI の変更を実際の画面で確認し、状態ごとにスクリーンショットを撮って `gh --attach` で PR に添付する。 |
+| [toi](toi/SKILL.md) | `toi skill` が表示するガイドに従い、途中経過と終えた作業を toi に記録する。 |
 
 ## バージョン管理
 
