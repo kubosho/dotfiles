@@ -1,0 +1,13 @@
+prefix_rule(
+    pattern = ["jj"],
+    decision = "allow",
+    justification = "jj writes to the main repository's .jj/repo, which is outside the sandbox when Codex runs in a jj workspace",
+    match = [
+        "jj status",
+        "jj describe -m message",
+        "jj git push --bookmark feat/example",
+    ],
+    not_match = [
+        "git status",
+    ],
+)
