@@ -1,8 +1,3 @@
-{{- /*
-Orca rewrites its own hook entries in ~/.claude/settings.json on every update.
-To keep them out of the repository, the hooks below come from claude-hooks.json.tmpl
-plus the hook groups that Orca already installed in the destination file.
-*/ -}}
 {{- $hooks := includeTemplate "claude-hooks.json.tmpl" . | fromJson -}}
 {{- $dest := joinPath .chezmoi.homeDir ".claude/settings.json" -}}
 {{- $existingHooksJSON := "" -}}
@@ -43,20 +38,6 @@ plus the hook groups that Orca already installed in the destination file.
 {{-     end -}}
 {{-   end -}}
 {{-   $existingHooksJSON = regexFind `(?ms)^  "hooks": \{.*?^  \}\s*,` $existingSettings | trimPrefix `  "hooks": ` | trimSuffix "," | trim -}}
-{{-   range $event, $groups := ($existingSettings | fromJson).hooks -}}
-{{-     range $group := $groups -}}
-{{-       $isOrca := false -}}
-{{-       range $group.hooks -}}
-{{-         $command := .command | default "" -}}
-{{-         if or (contains "ORCA_AGENT_HOOK" $command) (contains ".orca/agent-hooks" $command) -}}
-{{-           $isOrca = true -}}
-{{-         end -}}
-{{-       end -}}
-{{-       if $isOrca -}}
-{{-         $hooks = set $hooks $event (append (get $hooks $event | default (list)) $group) -}}
-{{-       end -}}
-{{-     end -}}
-{{-   end -}}
 {{- end -}}
 {{- $hooksJSON := $hooks | toPrettyJson | trim | replace "\n" "\n  " -}}
 {{- if and $existingHooksJSON (eq ($existingHooksJSON | fromJson | toJson) ($hooks | toJson)) -}}
@@ -106,11 +87,6 @@ plus the hook groups that Orca already installed in the destination file.
       "Bash(jj show:*)",
       "Bash(jj status:*)",
       "Bash(jj version:*)",
-{{- range $exe := $.orcaExecutables }}
-{{-   range $.orcaReadOnlyCommands }}
-      "Bash({{ $exe }} {{ . }} *)",
-{{-   end }}
-{{- end }}
       "WebFetch(domain:caniuse.com)",
       "WebFetch(domain:dev.to)",
       "WebFetch(domain:docs.anthropic.com)",
@@ -207,17 +183,12 @@ plus the hook groups that Orca already installed in the destination file.
       "herdr:*",
       "jj:*",
       "mani:*"
-{{- range $exe := $.orcaExecutables }}
-{{-   range $.orcaReadOnlyCommands }},
-      "{{ $exe }} {{ . }} *"
-{{-   end }}
-{{- end }}
     ]
   },
   "promptSuggestionEnabled": false,
   "autoUpdatesChannel": "latest",
   "tui": "fullscreen",
-  "theme": "custom:orca",
+  "theme": "light",
   "agentPushNotifEnabled": true,
   "skipAutoPermissionPrompt": true,
   "autoMode": {

@@ -2,7 +2,6 @@ tap "dotenvx/brew", trusted: true
 tap "k1low/tap", "https://github.com/k1LoW/homebrew-tap"
 tap "microsoft/apm"
 tap "mobile-dev-inc/tap"
-tap "stablyai/orca", trusted: { casks: ["orca"] }
 # Zstandard is a real-time compression algorithm
 brew "zstd"
 # Package acting as bridge between Node projects and their package managers
@@ -87,8 +86,6 @@ cask "grok-build-app"
 cask "nani"
 # Knowledge base that works on top of a local folder of plain text Markdown files
 cask "obsidian"
-# IDE for orchestrating AI coding agents across terminals and worktrees
-cask "stablyai/orca/orca"
 # Control your tools with a few keystrokes
 cask "raycast"
 # Move and resize windows using keyboard shortcuts or snap areas
