@@ -8,7 +8,6 @@ chezmoi で `~/.agents/skills/` に配置するエージェント用の skill。
 
 | Skill | 説明 |
 | --- | --- |
-| [delegate-implementation](delegate-implementation/SKILL.md) | 実装タスクを新しい Herdr ペインの Sonnet エージェントに渡す。依頼内容は単独で読める形でスクラッチパッドに書く。`HERDR_ENV=1` が必要。 |
 | [supervise-implementation](supervise-implementation/SKILL.md) | rex で起動した Sonnet エージェントを監督する。下調べ、指示書の作成、レビュー、差し戻し、ユーザーへの報告までを担当する。Rex が必要。 |
 | [reports](reports/SKILL.md) | Herdr の各ペインで行った作業を、ペインごとのタブを持つ1つの Artifact ページにまとめる。図、関連するプロンプトと返答、そのペインへフォーカスを移すボタンを含む。`HERDR_ENV=1` が必要。 |
 | [decision-list](decision-list/SKILL.md) | 直近の会話や委譲先エージェントの報告から、ユーザーが判断すべき事項を抜き出し、判断ごとに図と回答欄を持つ Artifact ページにする。 |
