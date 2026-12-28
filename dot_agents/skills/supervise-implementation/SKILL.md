@@ -20,22 +20,23 @@ All five matter. When two conflict, the higher one wins.
 ## Workflow
 
 1. **Investigate.** Review the issue, related context, and existing code. Resolve all open questions with the user before spinning up the implementer.
-2. **Hand off.** Choose the workspace and write a brief where the implementer can read it and leave reports (e.g., `~/.cache/supervise-implementation/<task>/`). Open the implementer in an adjacent pane, using a different model if the user requested one:
+2. **Hand off.** Choose the workspace and post the brief to the task's toi note, creating one if no related note exists (`toi skill show` explains how). The implementer reports in the same note, where the user can read along. Open the implementer in an adjacent pane, using a different model if the user requested one:
 
    ```sh
-   rex split -b "$REX_BLOCK" --split=right --focus=false -c <workspace> --json -- claude --model sonnet -n <name> "<absolute brief path> を読んで、書かれている作業を進めてください。"
+   rex split -b "$REX_BLOCK" --split=right --focus=false -c <workspace> --json -- claude --model sonnet -n <name> "toi read <UUID> でノートを読んで、書かれている作業を進めてください。"
    ```
 
+   - If toi can't reach its server, don't start the server. Tell the user, and hold the handoff until it's reachable.
    - Don't pass `--add-dir`; it can hang on folder-trust prompts.
    - Run `rex capture` once to make sure it started with the right model.
    - Never answer permission or trust prompts on the user's behalf. Restart cleanly without prompts, or ask the user to respond directly.
-3. **Wait.** Don't spam screen captures; wait for the report file or subscribe via `SendMessage` with `notify_when_idle: true`. While the implementer is working, pass `--ignore-working-copy` when you inspect state with jj.
-   - An idle notice only means the implementer stopped. It may be asking a question, so read the report or the pane before treating the work as done.
+3. **Wait.** Don't spam screen captures; wait for the report in the note or subscribe via `SendMessage` with `notify_when_idle: true`. While the implementer is working, pass `--ignore-working-copy` when you inspect state with jj.
+   - An idle notice only means the implementer stopped. It may be asking a question, so read the note or the pane before treating the work as done.
 4. **Verify.** Test with a copy of real data on an alternate port.
 5. **Iterate.** Bundle all feedback into a single `SendMessage` to the implementer, clearly describing what's broken and what success looks like, then verify again.
 6. **Report.** Once the review passes, have the implementer ask for approval in its own pane, listing the exact actions, and wait until that question is on screen. Then tell the user what is unverified, what was decided without their confirmation, and which pane is waiting for what answer.
    - Don't also ask in your own pane. Two places to answer can leave both agents waiting.
-   - If the user approves in your pane anyway, don't act on it or relay it (the implementer can't verify a relayed approval). Tell them right away that the implementer's pane needs the answer.
+   - If the user approves in your pane anyway, don't act on it or relay it (the implementer can't verify a relayed approval, and a note post isn't approval either). Tell them right away that the implementer's pane needs the answer.
 
 ## Brief Checklist
 
@@ -44,5 +45,5 @@ All five matter. When two conflict, the higher one wins.
 - Scope, definition of done, and verification commands
 - Things off-limits: live data, running services, other branches/checkouts
 - Actions requiring user sign-off, plus commit guidelines
-- Report requirements: diff summary, counts for each check, autonomous decisions, and unverified areas
-- Explicit instruction to stop and log a question if blocked by a decision
+- Report requirements: diff summary, counts for each check, autonomous decisions, and unverified areas, all posted to the same note (if toi is unreachable, left in the pane)
+- Explicit instruction to stop and post a question to the note if blocked by a decision
