@@ -32,6 +32,7 @@ rust = "1.101.0"
 "cargo:sheldon" = { version = "0.8.6", features = "vendored" }
 starship = "1.28.1"
 terraform = "1.17.3"
+uv = "0.14.0"
 zoxide = "0.11.0"
 
 [bootstrap.packages]
