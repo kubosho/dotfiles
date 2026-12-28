@@ -22,7 +22,7 @@ dependencies:
       ref: aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb # pstack v0.15.51
       targets: [codex]
     - herdrdev/herdr/skills/herdr#2ecf19a92fc3a7fff75b6ce3655ef04f4625ec01 # v0.9.5
-    - nanaism/yomiyasu/skills/yomiyasu#d0cb703cbca12320bbd800bd7a3ec3fd35a03288 # v3.6.0
+    - nanaism/yomiyasu/skills/yomiyasu#c39bffbcac7461f8d93c4f7c0c379d691ad947bc # v3.6.1
     - GoogleChrome/modern-web-guidance/skills/modern-web-guidance#f86bda736bdb4cf7391e097b74adb0c2c8b700d0 # v1.0.5
   mcp:
     - name: esa
