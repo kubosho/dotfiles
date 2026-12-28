@@ -11,10 +11,8 @@ targets:
   - codex
 dependencies:
   apm:
-    - git: kubosho/skills
-      path: plugins/kshelf
-      ref: 2091a748e9b9d53197284684fed93fe89b254ec5 # kshelf-v1.1.2
-      targets: [codex]
+    - kubosho/skills/plugins/kshelf/skills#73adfd1877ce759e0e410f632c0e4fe0988ed6a2 # kshelf-v1.3.0
+    - kubosho/skills/plugins/kshelf/agents/negative-requirements-reviewer.agent.md#73adfd1877ce759e0e410f632c0e4fe0988ed6a2 # kshelf-v1.3.0
     # APM deploys pstack's Agent Plugins v1.0.0 manifest only to copilot,
     # so install its skills directory as a skill bundle instead.
     - git: cursor/plugins
