@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ~/.claude/statusline-command.sh
-# Claude Code status line: model, context %, cost, rate limit bars
+# Claude Code status line: model, context tokens, cost, rate limit bars
 
 set -euo pipefail
 
@@ -36,10 +36,18 @@ color_for_pct() {
   fi
 }
 
-colored_pct() {
-  local pct="$1"
-  read -r r g b <<< "$(color_for_pct "$pct")"
-  ansi_rgb "$r" "$g" "$b" "${pct}%"
+format_tokens() {
+  local thousands=$(( ($1 + 500) / 1000 ))
+  if (( thousands < 1000 )); then
+    printf '%dK' "$thousands"
+    return
+  fi
+  local tenths=$(( (thousands + 50) / 100 ))
+  if (( tenths % 10 == 0 )); then
+    printf '%dM' "$(( tenths / 10 ))"
+  else
+    printf '%d.%dM' "$(( tenths / 10 ))" "$(( tenths % 10 ))"
+  fi
 }
 
 colored_bar() {
@@ -81,26 +89,23 @@ total_cost="$(echo "$INPUT" | jq -r '.cost.total_cost_usd // 0')"
 # --------------------------------------------------------------------------
 context_used="$(echo "$INPUT" | jq -r '.context_window.total_input_tokens // 0')"
 
-compact_threshold="${CLAUDE_AUTOCOMPACT_PCT_OVERRIDE:-}"
-if [[ -z "$compact_threshold" ]]; then
-  compact_threshold="$(jq -r '.env.CLAUDE_AUTOCOMPACT_PCT_OVERRIDE // empty' ~/.claude/settings.json 2>/dev/null || true)"
+compact_window="${CLAUDE_CODE_AUTO_COMPACT_WINDOW:-}"
+if [[ -z "$compact_window" ]]; then
+  compact_window="$(jq -r '.env.CLAUDE_CODE_AUTO_COMPACT_WINDOW // empty' ~/.claude/settings.json 2>/dev/null || true)"
 fi
 
-if [[ -n "$compact_threshold" ]] && (( compact_threshold > 0 )); then
+if [[ "$compact_window" =~ ^[0-9]+$ ]] && (( compact_window > 0 && compact_window < context_size )); then
   # color reflects distance to auto-compact, not the full context window
-  compact_ceiling=$(( context_size * compact_threshold / 100 ))
-  if (( compact_ceiling > 0 )); then
-    ctx_pct=$(( context_used * 100 / compact_ceiling ))
-  else
-    ctx_pct=0
-  fi
+  ctx_pct=$(( context_used * 100 / compact_window ))
+  ctx_limit="$compact_window"
 else
   ctx_pct="$context_pct"
+  ctx_limit="$context_size"
 fi
 cost_str="$(printf '$%.2f' "$total_cost")"
 
 model_display_colored="$(ansi_rgb $MODEL_R $MODEL_G $MODEL_B "🤖 ${model_display}") $(ansi_rgb $GRAY_R $GRAY_G $GRAY_B "🧠 ${effort}")"
-ctx_display="$(ansi_rgb $GRAY_R $GRAY_G $GRAY_B "📊 ")$(colored_bar "$ctx_pct" 10) $(colored_pct "$ctx_pct")"
+ctx_display="$(ansi_rgb $GRAY_R $GRAY_G $GRAY_B "📊 ")$(colored_bar "$ctx_pct" 10) $(ansi_rgb $(color_for_pct "$ctx_pct") "$(format_tokens "$context_used") / $(format_tokens "$ctx_limit")")"
 cost_display="$(ansi_rgb $GOLD_R $GOLD_G $GOLD_B "💰 ${cost_str}")"
 
 LINE1="${model_display_colored}${SEP}${ctx_display}${SEP}${cost_display}"
