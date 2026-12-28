@@ -30,7 +30,7 @@ All five matter. When two conflict, the higher one wins.
    - Don't pass `--add-dir`; it can hang on folder-trust prompts.
    - Run `rex capture` once to make sure it started with the right model.
    - Never answer permission or trust prompts on the user's behalf. Restart cleanly without prompts, or ask the user to respond directly.
-3. **Wait.** Don't spam screen captures; wait for the report in the note or subscribe via `SendMessage` with `notify_when_idle: true`. While the implementer is working, pass `--ignore-working-copy` when you inspect state with jj.
+3. **Wait.** A note post doesn't notify you. Right after opening the implementer, and again every time you message it, subscribe via `SendMessage` with `notify_when_idle: true`. Each subscription delivers one notice, so renew it whenever a notice arrives and the implementer still has work to do. Don't spam screen captures. While the implementer is working, pass `--ignore-working-copy` when you inspect state with jj.
    - An idle notice only means the implementer stopped. It may be asking a question, so read the note or the pane before treating the work as done.
 4. **Verify.** Test with a copy of real data on an alternate port.
 5. **Iterate.** Bundle all feedback into a single `SendMessage` to the implementer, clearly describing what's broken and what success looks like, then verify again.
@@ -47,3 +47,4 @@ All five matter. When two conflict, the higher one wins.
 - Actions requiring user sign-off, plus commit guidelines
 - Report requirements: diff summary, counts for each check, autonomous decisions, and unverified areas, all posted to the same note (if toi is unreachable, left in the pane)
 - Explicit instruction to stop and post a question to the note if blocked by a decision
+- Explicit instruction to message you via `SendMessage` after posting the report or a question to the note, with your session name as the address
