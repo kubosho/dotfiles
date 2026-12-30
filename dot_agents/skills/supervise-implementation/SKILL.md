@@ -57,6 +57,7 @@ All five matter. When two conflict, the higher one wins.
 6. **Report.** Once the review passes, have the implementer ask for approval in its own pane, listing the exact actions, and wait until that question is on screen. Then tell the user what is unverified, what was decided without their confirmation, and what answer is being waited for, naming the session and tab.
    - Don't also ask in your own pane. Two places to answer can leave both agents waiting.
    - If the user approves in your pane anyway, don't act on it or relay it (the implementer can't verify a relayed approval, and a note post isn't approval either). Tell them right away that the implementer's pane needs the answer.
+   - When a PR is in scope, distinguish waiting for approval from completion. After the implementer opens or updates the PR, verify the diff and share the link. If the user declines, respect that decision.
 
 ## Brief Checklist
 
@@ -64,7 +65,7 @@ All five matter. When two conflict, the higher one wins.
 - Previous decisions and the reasoning behind them
 - Scope, definition of done, and verification commands
 - Things off-limits: live data, running services, other branches/checkouts
-- Actions requiring user sign-off, plus commit guidelines
+- Actions requiring user sign-off, plus commit guidelines. Tell the implementer to report changes for review before pushing or opening a PR. The implementer must wait for your review to pass, request approval in its own pane, perform only the actions the user approves there, and report the PR URL or any blocker to you.
 - Report requirements: diff summary, counts for each check, autonomous decisions, and unverified areas, all posted to the same note (if toi is unreachable, left in the pane)
 - Explicit instruction to stop and post a question to the note if blocked by a decision
 - Explicit instruction to message you via `SendMessage` after posting the report or a question to the note, with your session name as the address

@@ -27,6 +27,7 @@ If the report is not in the conversation and the user points at a file or a pane
 
 ## Exclusions
 
+- Approvals that must be given elsewhere. For example, under `supervise-implementation`, only the implementer asks for push or PR approval, in its own pane. Do not treat an answer on this page as approval for those actions.
 - Decisions the user has already made in this conversation. Do not reopen them
 - Choices that follow the project's conventions or the rules in effect, where asking would only add noise
 
