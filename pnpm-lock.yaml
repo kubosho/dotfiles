@@ -27,8 +27,8 @@ importers:
         specifier: 15.3.0
         version: 15.3.0
       typebox:
-        specifier: 1.4.12
-        version: 1.4.12
+        specifier: 1.4.13
+        version: 1.4.13
       vitest:
         specifier: 5.1.2
         version: 5.1.2(@types/node@26.6.2)(vite@8.4.4(@types/node@26.6.2)(jiti@2.7.0)(yaml@2.9.0))
@@ -1027,8 +1027,8 @@ packages:
   typebox@1.3.27:
     resolution: {integrity: sha512-zu+jc1pcy4UiNThxikUr36f0Rybk9PEeCg/NE6adeWr/SKsdNO4EzZHYRDlv2YCVAfj3Odq3dESSo/jNyoBXzA==}
 
-  typebox@1.4.12:
-    resolution: {integrity: sha512-zHVc+dPJxfHkGwU5A04vR4cVxp2VYfsKGoio2ULDfQqj3/gFqk+ywQC2LGwF9r3IRdjxdb8irqf5KT2p3vOcWA==}
+  typebox@1.4.13:
+    resolution: {integrity: sha512-8yHx/kHpgzmk1hBFHGkx6ok2Ncsr2Y34Hm1jCxgVVw1ZsQvWT9x5bbRQN4u/YzD5qFTF9Bi64UlEEeaAljXsRQ==}
 
   undici-types@8.9.0:
     resolution: {integrity: sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg==}
@@ -2147,7 +2147,7 @@ snapshots:
 
   typebox@1.3.27: {}
 
-  typebox@1.4.12: {}
+  typebox@1.4.13: {}
 
   undici-types@8.9.0: {}
 
