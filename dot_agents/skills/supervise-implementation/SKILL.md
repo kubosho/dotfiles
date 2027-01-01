@@ -13,9 +13,9 @@ All five matter. If any of them conflict, the higher one takes priority.
 
 Final responsibility always rests with the user, so never make assumptions that take decisions away from them. Present your proposals alongside open questions, keep your own judgment distinct from their decisions, and never execute irreversible actions like merging or switching a live service without explicit approval.
 
-### 2. Own verification entirely
+### 2. Own final verification
 
-The user holds final accountability, but inspecting and vetting the output is your responsibility alone. Implementers should focus purely on writing code and do not need to run verification checks. Never take a "done" status at face value. Read through the diff, run the checks yourself, and verify the behavior directly.
+The implementer checks their changes. As supervisor, independently verify that the result meets the acceptance criteria. A passing report alone is not enough.
 
 ### 3. Trust the implementer with the code
 
@@ -39,14 +39,15 @@ Make sure the brief includes:
 
 - The goal, background, prior decisions, and their rationale.
 - The workspace path, files to review, scope, and commit conventions.
-- Acceptance criteria for reference, along with a note that you will handle all verification.
+- Acceptance criteria and relevant lint and test commands.
 - Areas to leave untouched, including live data, running services, and other checkouts or branches.
 
 Include these directions for the implementer:
 
 - If a decision blocks you, post the question to the task note and pause.
-- After each implementation or fix, commit your changes, post a summary to the note and notify the supervisor that the changes are ready for review.
-- Leave verification, pushes and PRs to the supervisor.
+- Run the relevant lint checks and tests after each change or fix. Fix regressions and rerun the affected checks.
+- Commit your changes and post a summary with the commands and results to the note. Explain any remaining failures or skipped checks. Notify the supervisor when ready for review.
+- Leave final verification, pushes and PRs to the supervisor.
 - Never merge code, switch services, or alter live environments yourself.
 
 ## Start the implementer
@@ -70,7 +71,7 @@ Capture the new pane once to confirm startup, the model, and the effort level. N
 
 If available, subscribe to idle notifications when launching and after each message. Keep renewing one-shot subscriptions as long as work remains. Otherwise, check the note periodically and inspect the pane if progress seems unclear. Keep in mind that new note posts will not trigger notifications. When the agent stops, check whether it asked any questions before assuming it finished.
 
-Use `jj --ignore-working-copy` to inspect files while the implementer works. Since testing and validation rest entirely on you, read the diff carefully, run the test suites, and confirm behavior directly. If you need to test services, use a copy of real data on a separate port.
+Use `jj --ignore-working-copy` to inspect files while the implementer works. Review the diff, run the required checks yourself and confirm behavior directly against the acceptance criteria. If you need to test services, use a copy of real data on a separate port.
 
 If changes are required, collect all of your feedback and send it together, describing both the actual and expected behavior. If direct messaging is not an option, use `rex send` and `rex send-key` at the implementer's input prompt. Re-verify the work once fixes are in place.
 
