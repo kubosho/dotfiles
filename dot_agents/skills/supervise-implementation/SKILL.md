@@ -52,11 +52,14 @@ Include these directions for the implementer:
 
 ## Start the implementer
 
-Use the requested agent or your current one, paired with the requested model or its configured default. Check the interactive CLI help for available launch options.
+Use the requested agent or your current one. Check its available models, supported effort levels and launch options.
 
-As supervisor, pick a reasoning effort strictly below the effective effort of your current session. Among the levels supported by the implementer, favor lower settings for routine edits and reserve the highest eligible setting for complex tasks. If the requested model is unavailable, the levels cannot be compared, or there is no lower level to select, check with the user before launching.
+1. **Model:** Use the exact model the user specified. Otherwise, choose within the requested family or the agent’s default family. For GPT, prefer Terra for routine edits and Sol for more involved coding. For Claude, prefer Sonnet.
+2. **Reasoning effort:** Choose a supported level strictly below your session's effective effort. Favor lower levels for routine edits and the highest eligible level for complex tasks. A different model alone does not satisfy this requirement.
 
-Set the chosen effort explicitly. Avoid `--add-dir` because it can hang on trust prompts. Launch inside the workspace with this prompt:
+If the preferred model is unavailable or lacks a comparable lower effort level, try another suitable model in the same family. Ask the user before launch if no candidate qualifies or if switching would override an explicit model request.
+
+Set both model and effort explicitly. Avoid `--add-dir` because it can hang on trust prompts. Launch inside the workspace with this prompt:
 
 > Read the brief with `toi read <UUID>` and follow it.
 
