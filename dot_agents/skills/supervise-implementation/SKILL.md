@@ -52,12 +52,12 @@ Include these directions for the implementer:
 
 ## Start the implementer
 
-Use the requested agent or your current one. Check its available models, supported effort levels and launch options.
+Use the requested agent or your current one. As supervisor, check the agent's model picker or CLI at launch for models available to the current account, supported effort levels and launch options.
 
-1. **Model:** Use the exact model the user specified. Otherwise, choose within the requested family or the agent’s default family. For GPT, prefer Terra for routine edits and Sol for more involved coding. For Claude, prefer Sonnet.
+1. **Model:** Respect the user's model constraints. Unless they specify a version, compare the latest available version of each model line the agent can switch to. Use release information or version metadata, not list order. Prefer a fast, lightweight model for routine edits and a stronger coding model for complex work.
 2. **Reasoning effort:** Choose a supported level strictly below your session's effective effort. Favor lower levels for routine edits and the highest eligible level for complex tasks. A different model alone does not satisfy this requirement.
 
-If the preferred model is unavailable or lacks a comparable lower effort level, try another suitable model in the same family. Ask the user before launch if no candidate qualifies or if switching would override an explicit model request.
+If a candidate lacks a comparable lower effort level, try another suitable line. Ask before launch if no candidate qualifies or an explicit request cannot be met.
 
 Set both model and effort explicitly. Avoid `--add-dir` because it can hang on trust prompts. Launch inside the workspace with this prompt:
 
