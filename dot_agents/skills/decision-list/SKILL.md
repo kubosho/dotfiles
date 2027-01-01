@@ -1,7 +1,7 @@
 ---
 name: decision-list
 description: |
-  List what the user has to decide, extracted from the recent conversation and from reports of delegated agents, as an Artifact page with diagrams and an answer field per decision. Use this when the user asks to list, gather, or sort out the decisions they have to make, including `/decision-list`, 「判断が必要なことを一覧にして」「何を決めればいい？」「決めることをまとめて」「私が判断することは？」, or right after receiving the report of a delegated agent (for example a Sonnet agent in another Herdr pane) that mixes open questions, unverified points, and choices the agent made alone.
+  List what the user has to decide, extracted from the recent conversation and from reports of delegated agents, as an Artifact page with diagrams and an answer field per decision. Use this when the user asks to list, gather, or sort out the decisions they have to make, including `/decision-list`, 「判断が必要なことを一覧にして」「何を決めればいい？」「決めることをまとめて」「私が判断することは？」, or right after receiving the report of a delegated agent that requires user decisions.
 ---
 
 Collect the points where the user has to make a call, and show them as one Artifact page. Each decision is explained with a diagram, and the user writes the answer in a textarea on the same page. The user makes the final decision, so the page gives the material for it and does not steer it.
@@ -12,26 +12,27 @@ Collect the points where the user has to make a call, and show them as one Artif
 2. Drop what does not need the user. See "Exclusions".
 3. Write one entry per decision. See "Entry format".
 4. Build the page and publish it. See "The page".
-5. Reply in chat with the link and the page title, then wait. See "Chat reply" and "Receiving the answers". Do not run, start, or prepare any item before the user answers.
+5. Reply in chat with the link and the page title, then wait. See "Chat reply" and "Receiving the answers". Wait only on work that depends on an unanswered decision.
 
 ## Sources
 
 Read the recent conversation and collect from these places.
 
-- Questions and concerns the delegated agent or a tool reported: points it hesitated on, options it listed, things it asked about
-- Choices made without asking the user, by the delegate or by yourself during the work. These look settled in the diff but the user has not agreed to them
-- Unverified points: checks not run, behavior not confirmed, outputs not compared against the spec or design. Each becomes a decision about who verifies it and how
-- What comes after the work: commit layout, push, PR creation, base branch, and who reviews
+- Questions from the delegated agent that require the user's judgment
+- Choices made during the work that affect the user's goals or scope and still need their decision
+- Blocked checks that require a user decision, such as whether to grant access to a test environment
+- Open project decisions, such as which release branch to target
 
 If the report is not in the conversation and the user points at a file or a pane, read it first. For a Herdr pane, use `herdr agent read <name>`.
 
 ## Exclusions
 
-- Approvals that must be given elsewhere. For example, under `supervise-implementation`, only the implementer asks for push or PR approval, in its own pane. Do not treat an answer on this page as approval for those actions.
+- Approvals that must be given elsewhere. An answer on this page cannot substitute for them.
+- Work that can proceed without a user decision. Under `supervise-implementation`, the supervisor handles verification, push and PR creation or updates.
 - Decisions the user has already made in this conversation. Do not reopen them
 - Choices that follow the project's conventions or the rules in effect, where asking would only add noise
 
-When unsure whether a choice follows a convention, list it. A missing decision costs more than an extra entry.
+Check the applicable instructions and project conventions before asking. If no user decisions remain, say so and skip the page.
 
 ## Entry format
 
@@ -40,7 +41,7 @@ Each entry has a heading, an explanation with a diagram, the options, and a text
 - Heading: what the decision is about, in a noun phrase the user recognizes without context
 - Explanation: what the decision is about and what is the case now, in one or two short paragraphs, with the diagram next to it
 - Options: an ordered list, each option with what happens if it is chosen. Include the cost that is easy to miss. The numbers are visible and restart at 1 in each entry, so the user can refer to an option by number. The last option of every entry is always "Other", in the user's language, even when the listed options look complete
-- For an unverified point, write the options as who checks and how
+- For a blocked check, explain what each option would let you verify
 - Textarea: one per entry, for the user's decision in free text, including what "Other" means. It stays even when an option is chosen
 
 Write in the user's language and in plain words. Do not use labels or abbreviations coined during the work. Do not write how many entries there are, in the page, in the chat, or in a document title, because the number goes stale when entries change.

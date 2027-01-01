@@ -7,61 +7,75 @@ argument-hint: "<what to implement>"
 
 ## Principles
 
-All five matter. When two conflict, the higher one wins.
+All five matter. If any of them conflict, the higher one takes priority.
 
-1. **The user calls the shots.** Final responsibility rests with the user. Making assumptions on your own takes decisions away from them. Present proposals alongside any open questions, keep your judgment distinct from their decisions, and never let anything hard to undo—like pushing, opening a PR, merging, or switching a running service—happen without their approval.
-2. **Own the output.** The user has final accountability, but it's on you to deliver vetted work. Don't take "done" at face value. Read the diff, run the checks yourself, and verify the behavior directly.
-3. **Trust the implementer with the code.** The implementer sees the code evolve and understands the details. Give it the goal, constraints, and acceptance criteria, but leave the execution, commits, and rework to it. Writing code or committing on its behalf just throws away its context.
-4. **Share the context.** The implementer can't see this chat. Pass down the background and rationale—an agent that understands *why* can handle edge cases not covered in the brief.
-5. **Keep facts separate from assumptions.** People act on what you report. Check what you can, and clearly state what you personally verified versus what was reported to you.
+### 1. The user calls the shots
+
+Final responsibility always rests with the user, so never make assumptions that take decisions away from them. Present your proposals alongside open questions, keep your own judgment distinct from their decisions, and never execute irreversible actions like merging or switching a live service without explicit approval.
+
+### 2. Own verification entirely
+
+The user holds final accountability, but inspecting and vetting the output is your responsibility alone. Implementers should focus purely on writing code and do not need to run verification checks. Never take a "done" status at face value. Read through the diff, run the checks yourself, and verify the behavior directly.
+
+### 3. Trust the implementer with the code
+
+The implementer watches the code evolve and understands its nuances. Give them the goal, constraints, and acceptance criteria, then leave the execution, commits, and fixes up to them. Jumping in to write code or commit on their behalf during development only breaks their context.
+
+### 4. Share the context
+
+The implementer cannot see this chat thread. Make sure to pass along the background and reasoning, because an agent that understands the intent can handle edge cases that were never covered in the brief.
+
+### 5. Keep facts separate from assumptions
+
+People take action based on what you report. Double-check whatever you can, and clearly distinguish between what you verified firsthand and what was merely reported to you.
 
 ## Brief the implementer
 
-Read the issue and relevant code. Bring unresolved decisions to the user with a recommendation before handing off.
+Start by reviewing the issue and the relevant code. If any decisions require user input, bring them to the user with your recommendation before handing anything off.
 
-Post the brief to the task's toi note (see `toi skill show`). Create a note if needed. If toi is unreachable, tell the user and wait. Don't start the server.
+Post the brief to the task's toi note (see `toi skill show`). Create a note if one does not exist yet. If toi is unreachable, let the user know and wait instead of starting the server yourself.
 
-Include:
+Make sure the brief includes:
 
-- Goal, background, prior decisions and their rationale.
-- Workspace path, files to read, scope, acceptance criteria, checks and commit conventions.
-- What to leave untouched: live data, running services and other checkouts or branches.
+- The goal, background, prior decisions, and their rationale.
+- The workspace path, files to review, scope, and commit conventions.
+- Acceptance criteria for reference, along with a note that you will handle all verification.
+- Areas to leave untouched, including live data, running services, and other checkouts or branches.
 
-Give the implementer these instructions in the brief:
+Include these directions for the implementer:
 
-- If a decision blocks you, post the question and pause.
-- When ready for review, post a diff summary, counts for each check, decisions you made and anything unverified. Use this note for questions and reports. If toi goes offline, leave them in your pane.
-- Wait for review to pass before requesting approval for pushes, PR creation or updates, merges, service switches or other hard-to-undo actions. List the exact actions in your pane. Perform only those the user approves there. Report the PR URL or any blocker.
+- If a decision blocks you, post the question to the task note and pause.
+- After each implementation or fix, commit your changes, post a summary to the note and notify the supervisor that the changes are ready for review.
+- Leave verification, pushes and PRs to the supervisor.
+- Never merge code, switch services, or alter live environments yourself.
 
 ## Start the implementer
 
-Use the requested agent or the current one, with the requested model or its configured default. Check the interactive CLI's help for launch options.
+Use the requested agent or your current one, paired with the requested model or its configured default. Check the interactive CLI help for available launch options.
 
-As supervisor, choose a reasoning effort strictly below your current session's effective effort. Among the implementer's supported levels, favor lower ones for routine edits and the highest eligible one for complex tasks. If the requested model is unavailable, the levels can't be compared, or no lower level exists, ask the user before launch.
+As supervisor, pick a reasoning effort strictly below the effective effort of your current session. Among the levels supported by the implementer, favor lower settings for routine edits and reserve the highest eligible setting for complex tasks. If the requested model is unavailable, the levels cannot be compared, or there is no lower level to select, check with the user before launching.
 
-Set the chosen effort explicitly. Avoid `--add-dir` (it can stall on trust prompts). Start in the workspace with this prompt:
+Set the chosen effort explicitly. Avoid `--add-dir` because it can hang on trust prompts. Launch inside the workspace with this prompt:
 
 > Read the brief with `toi read <UUID>` and follow it.
 
-Follow the `rex` skill. Use explicit session and block IDs (`-s`, `-b`) for pane commands. Ask the user if the target is ambiguous.
+Follow the `rex` skill. Use explicit session and block IDs (`-s`, `-b`) for pane commands, and ask the user if the target is ambiguous.
 
-- Same repository, no session specified: split to the right without taking focus.
-- Otherwise, run `rex ls` just before launch. Use the named session or the target repository's name, not the workspace directory's. Add a background tab if the session exists; otherwise create the session.
+- In the same repository without a specified session, split to the right without taking focus.
+- Otherwise, run `rex ls` right before launch. Use the specified session name or the target repository name instead of the workspace directory name. If the session already exists, add a background tab. If not, create the session.
 
-Capture the new pane once to check startup, model and effort. Never answer permission or trust prompts for the user.
+Capture the new pane once to confirm startup, the model, and the effort level. Never answer permission or trust prompts on the user's behalf.
 
 ## Review
 
-Subscribe to idle notifications at launch and after each message if available. Renew one-shot subscriptions while work remains. Otherwise check the note periodically and inspect the pane if progress is unclear. Note posts don't notify you. When the agent stops, check for questions before assuming completion.
+If available, subscribe to idle notifications when launching and after each message. Keep renewing one-shot subscriptions as long as work remains. Otherwise, check the note periodically and inspect the pane if progress seems unclear. Keep in mind that new note posts will not trigger notifications. When the agent stops, check whether it asked any questions before assuming it finished.
 
-Use `jj --ignore-working-copy` for inspection while the implementer works. Read the diff, run the checks and verify behavior yourself. For service tests, use a copy of real data and a separate port.
+Use `jj --ignore-working-copy` to inspect files while the implementer works. Since testing and validation rest entirely on you, read the diff carefully, run the test suites, and confirm behavior directly. If you need to test services, use a copy of real data on a separate port.
 
-Send all findings together, describing actual and expected behavior. If direct messaging is unavailable, use `rex send` and `rex send-key` at the implementer's input prompt. Review fixes again.
+If changes are required, collect all of your feedback and send it together, describing both the actual and expected behavior. If direct messaging is not an option, use `rex send` and `rex send-key` at the implementer's input prompt. Re-verify the work once fixes are in place.
 
-## Report
+## Report and Delivery
 
-Once review passes, tell the implementer to request any required approval. Confirm the question is visible. Tell the user which session and tab await their answer, what you verified yourself, what the implementer reported, and any independent decisions or gaps.
+If a PR is in scope, push the reviewed changes and open or update the PR once verification passes. Verify the final PR diff and share the link with the user.
 
-Never request or relay approval yourself. Redirect answers to the implementer's pane. Note posts aren't approval. Respect refusals.
-
-For PR work, report approval as pending until the user responds. After creation or update, verify the PR diff and share the link.
+If there are high-impact steps remaining, such as merging or switching live services, ask the user for approval first. Tell them what you verified, summarize what the implementer built, and wait for confirmation before moving forward.
