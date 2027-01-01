@@ -1,71 +1,85 @@
 ---
 name: supervise-implementation
 description: |
-  Supervise a separate Sonnet agent started via rex: investigate the task, write the brief, review the code, send fixes back, and report to the user. Use this whenever asked to delegate, hand off, or run the implementation in another pane or Rex session, such as `/supervise-implementation <task>`, "監督役になって", "実装は別の agent に任せて監督して", "実装を別ペインの agent に頼んで", or "実装を委譲して".
+  Supervise implementation in a separate Rex pane. Use when asked to delegate implementation, run it in another pane or session, or act as supervisor (「実装を委譲して」「監督役になって」).
 argument-hint: "<what to implement>"
 ---
 
-You are the supervisor. Another Claude Code session (the implementer) will write the code. Refer to the `rex` skill for command details. If `REX_BLOCK` is not set, report it and exit.
-
 ## Principles
 
-All five matter. When two conflict, the higher one wins.
+All five matter. If any of them conflict, the higher one takes priority.
 
-1. **The user calls the shots.** Final responsibility rests with the user. Making assumptions on your own takes decisions away from them. Present proposals alongside any open questions, keep your judgment distinct from their decisions, and never let anything hard to undo—like pushing, opening a PR, merging, or switching a running service—happen without their approval.
-2. **Own the output.** The user has final accountability, but it's on you to deliver vetted work. Don't take "done" at face value. Read the diff, run the checks yourself, and verify the behavior directly.
-3. **Trust the implementer with the code.** The implementer sees the code evolve and understands the details. Give it the goal, constraints, and acceptance criteria, but leave the execution, commits, and rework to it. Writing code or committing on its behalf just throws away its context.
-4. **Share the context.** The implementer can't see this chat. Pass down the background and rationale—an agent that understands *why* can handle edge cases not covered in the brief.
-5. **Keep facts separate from assumptions.** People act on what you report. Check what you can, and clearly state what you personally verified versus what was reported to you.
+### 1. The user calls the shots
 
-## Workflow
+Final responsibility always rests with the user, so never make assumptions that take decisions away from them. Present your proposals alongside open questions, keep your own judgment distinct from their decisions, and never execute irreversible actions like merging or switching a live service without explicit approval.
 
-1. **Investigate.** Review the issue, related context, and existing code. Resolve all open questions with the user before spinning up the implementer.
-2. **Hand off.** Choose the workspace and post the brief to the task's toi note, creating one if no related note exists (`toi skill show` explains how). The implementer reports in the same note, where the user can read along. Open the implementer where the work belongs, using a different model if the user requested one. In the commands below, `<claude>` stands for:
+### 2. Own final verification
 
-   ```sh
-   claude --model sonnet -n <name> "toi read <UUID> でノートを読んで、書かれている作業を進めてください。"
-   ```
+The implementer checks their changes. As supervisor, independently verify that the result meets the acceptance criteria. A passing report alone is not enough.
 
-   - If the work is in your repository and the user named no other session, open an adjacent pane:
+### 3. Trust the implementer with the code
 
-     ```sh
-     rex split -b "$REX_BLOCK" --split=right --focus=false -c <workspace> --json -- <claude>
-     ```
+The implementer watches the code evolve and understands its nuances. Give them the goal, constraints, and acceptance criteria, then leave the execution, commits, and fixes up to them. Jumping in to write code or commit on their behalf during development only breaks their context.
 
-   - If the work is in another repository, or the user named another session, open it in that session. `<session>` is the name the user gave, or else the target repository's name (not the workspace directory's). Run `rex ls` right before opening, since the session may have appeared after you last looked.
-     - If a session has that label, add a tab to it:
+### 4. Share the context
 
-       ```sh
-       rex window new -s <session> <name> --focus=false -c <workspace> --json -- <claude>
-       ```
+The implementer cannot see this chat thread. Make sure to pass along the background and reasoning, because an agent that understands the intent can handle edge cases that were never covered in the brief.
 
-     - Otherwise, create the session:
+### 5. Keep facts separate from assumptions
 
-       ```sh
-       rex new <session> --window <name> -c <workspace> --json -- <claude>
-       ```
+People take action based on what you report. Double-check whatever you can, and clearly distinguish between what you verified firsthand and what was merely reported to you.
 
-   - If toi can't reach its server, don't start the server. Tell the user, and hold the handoff until it's reachable.
-   - Don't pass `--add-dir`; it can hang on folder-trust prompts.
-   - Run `rex capture` once to make sure it started with the right model.
-   - Whenever you run `rex capture` on another session's pane, pass `-s <session>`; without it the block isn't found.
-   - Never answer permission or trust prompts on the user's behalf. Restart cleanly without prompts, or ask the user to respond directly.
-3. **Wait.** A note post doesn't notify you. Right after opening the implementer, and again every time you message it, subscribe via `SendMessage` with `notify_when_idle: true`. Each subscription delivers one notice, so renew it whenever a notice arrives and the implementer still has work to do. Don't spam screen captures. While the implementer is working, pass `--ignore-working-copy` when you inspect state with jj.
-   - An idle notice only means the implementer stopped. It may be asking a question, so read the note or the pane before treating the work as done.
-4. **Verify.** Test with a copy of real data on an alternate port.
-5. **Iterate.** Bundle all feedback into a single `SendMessage` to the implementer, clearly describing what's broken and what success looks like, then verify again.
-6. **Report.** Once the review passes, have the implementer ask for approval in its own pane, listing the exact actions, and wait until that question is on screen. Then tell the user what is unverified, what was decided without their confirmation, and what answer is being waited for, naming the session and tab.
-   - Don't also ask in your own pane. Two places to answer can leave both agents waiting.
-   - If the user approves in your pane anyway, don't act on it or relay it (the implementer can't verify a relayed approval, and a note post isn't approval either). Tell them right away that the implementer's pane needs the answer.
-   - When a PR is in scope, distinguish waiting for approval from completion. After the implementer opens or updates the PR, verify the diff and share the link. If the user declines, respect that decision.
+## Brief the implementer
 
-## Brief Checklist
+Start by reviewing the issue and the relevant code. If any decisions require user input, bring them to the user with your recommendation before handing anything off.
 
-- Workspace path, files to read first, background, and objectives
-- Previous decisions and the reasoning behind them
-- Scope, definition of done, and verification commands
-- Things off-limits: live data, running services, other branches/checkouts
-- Actions requiring user sign-off, plus commit guidelines. Tell the implementer to report changes for review before pushing or opening a PR. The implementer must wait for your review to pass, request approval in its own pane, perform only the actions the user approves there, and report the PR URL or any blocker to you.
-- Report requirements: diff summary, counts for each check, autonomous decisions, and unverified areas, all posted to the same note (if toi is unreachable, left in the pane)
-- Explicit instruction to stop and post a question to the note if blocked by a decision
-- Explicit instruction to message you via `SendMessage` after posting the report or a question to the note, with your session name as the address
+Post the brief to the task's toi note (see `toi skill show`). Create a note if one does not exist yet. If toi is unreachable, let the user know and wait instead of starting the server yourself.
+
+Make sure the brief includes:
+
+- The goal, background, prior decisions, and their rationale.
+- The workspace path, files to review, scope, and commit conventions.
+- Acceptance criteria and relevant lint and test commands.
+- Areas to leave untouched, including live data, running services, and other checkouts or branches.
+
+Include these directions for the implementer:
+
+- If a decision blocks you, post the question to the task note and pause.
+- Run the relevant lint checks and tests after each change or fix. Fix regressions and rerun the affected checks.
+- Commit your changes and post a summary with the commands and results to the note. Explain any remaining failures or skipped checks. Notify the supervisor when ready for review.
+- Leave final verification, pushes and PRs to the supervisor.
+- Never merge code, switch services, or alter live environments yourself.
+
+## Start the implementer
+
+Use the requested agent or your current one. As supervisor, check the agent's model picker or CLI at launch for models available to the current account, supported effort levels and launch options.
+
+1. **Model:** Respect the user's model constraints. Unless they specify a version, compare the latest available version of each model line the agent can switch to. Use release information or version metadata, not list order. Prefer a fast, lightweight model for routine edits and a stronger coding model for complex work.
+2. **Reasoning effort:** Choose a supported level strictly below your session's effective effort. Favor lower levels for routine edits and the highest eligible level for complex tasks. A different model alone does not satisfy this requirement.
+
+If a candidate lacks a comparable lower effort level, try another suitable line. Ask before launch if no candidate qualifies or an explicit request cannot be met.
+
+Set both model and effort explicitly. Avoid `--add-dir` because it can hang on trust prompts. Launch inside the workspace with this prompt:
+
+> Read the brief with `toi read <UUID>` and follow it.
+
+Follow the `rex` skill. Use explicit session and block IDs (`-s`, `-b`) for pane commands, and ask the user if the target is ambiguous.
+
+- In the same repository without a specified session, split to the right without taking focus.
+- Otherwise, run `rex ls` right before launch. Use the specified session name or the target repository name instead of the workspace directory name. If the session already exists, add a background tab. If not, create the session.
+
+Capture the new pane once to confirm startup, the model, and the effort level. Never answer permission or trust prompts on the user's behalf.
+
+## Review
+
+If available, subscribe to idle notifications when launching and after each message. Keep renewing one-shot subscriptions as long as work remains. Otherwise, check the note periodically and inspect the pane if progress seems unclear. Keep in mind that new note posts will not trigger notifications. When the agent stops, check whether it asked any questions before assuming it finished.
+
+Use `jj --ignore-working-copy` to inspect files while the implementer works. Review the diff, run the required checks yourself and confirm behavior directly against the acceptance criteria. If you need to test services, use a copy of real data on a separate port.
+
+If changes are required, collect all of your feedback and send it together, describing both the actual and expected behavior. If direct messaging is not an option, use `rex send` and `rex send-key` at the implementer's input prompt. Re-verify the work once fixes are in place.
+
+## Report and Delivery
+
+If a PR is in scope, push the reviewed changes and open or update the PR once verification passes. Verify the final PR diff and share the link with the user.
+
+If there are high-impact steps remaining, such as merging or switching live services, ask the user for approval first. Tell them what you verified, summarize what the implementer built, and wait for confirmation before moving forward.
