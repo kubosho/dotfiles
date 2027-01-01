@@ -8,7 +8,7 @@ Agent skills deployed to `~/.agents/skills/` by chezmoi. Each directory holds a 
 
 | Skill | Description |
 | --- | --- |
-| [supervise-implementation](supervise-implementation/SKILL.md) | Supervises a Sonnet agent started with rex: investigates, writes the brief, reviews, sends fixes back, and reports to the user. Requires Rex. |
+| [supervise-implementation](supervise-implementation/SKILL.md) | Supervises another agent in a separate Rex pane and verifies its changes. |
 | [reports](reports/SKILL.md) | Reports the work done across Herdr panes as one Artifact page with a tab per pane, including diagrams and related prompts and replies. Requires `HERDR_ENV=1`. |
 | [decision-list](decision-list/SKILL.md) | Lists what the user has to decide, taken from the recent conversation and from delegated agents' reports, as an Artifact page with a diagram and an answer field per decision. |
 | [task-register](task-register/SKILL.md) | Creates a draft task file in Obsidian's `91_Tasks/Lists` from a description, for work to park instead of doing now. |
