@@ -1,5 +1,5 @@
 ---
-name: supervise-implementation
+name: supervisor
 description: |
   Supervise implementation in a separate Rex pane. Use when asked to delegate implementation, run it in another pane or session, or act as supervisor (「実装を委譲して」「監督役になって」).
 argument-hint: "<what to implement>"
@@ -42,14 +42,6 @@ Include in the brief:
 - Acceptance criteria and relevant check commands.
 - Areas to leave untouched (live data, running services, other checkouts or branches).
 
-Include these directions for the implementer:
-
-- If a decision blocks you, post the question to the task note and pause.
-- After each change or fix, run independent checks (tests, type checks, lint, formatting, secret checks) in parallel rather than sequentially. Fix regressions and rerun affected checks.
-- Commit your changes, post a summary with commands and results (including any failures or skipped checks) to the note, and notify the supervisor when ready for review.
-- You own verification. Leave pushes and PRs to the supervisor.
-- Never merge code, switch services, or alter live environments yourself.
-
 ## Start the implementer
 
 Use the requested agent or your current one. Check the agent's model picker or CLI at launch for available models, supported effort levels, and launch options.
@@ -61,7 +53,9 @@ Ask before launch if no candidate qualifies or an explicit request cannot be met
 
 Set both model and effort explicitly. Avoid `--add-dir` because it can hang on trust prompts. Launch inside the workspace with this prompt:
 
-> Read the brief with `toi read <UUID>` and follow it.
+> `$implementer <UUID>`
+
+Substitute the task note UUID and pass the prompt literally (quote it in the shell). For agents with a different skill syntax, use their equivalent invocation.
 
 Follow the `rex` skill with explicit session and block IDs (`-s`, `-b`), and ask if the target is ambiguous. For another repository, open it in a session named after that repository.
 
@@ -71,12 +65,12 @@ Capture the new pane once to confirm startup, model, and effort level. Never ans
 
 Monitor progress: if idle notifications are available, subscribe at launch and renew one-shot subscriptions after each message while work remains. Otherwise, check the note periodically and inspect the pane when progress is unclear; note posts do not trigger notifications. When the agent stops, check for questions before assuming it finished.
 
-Review the diff with `jj --ignore-working-copy` against the acceptance criteria. If testing services, use a copy of real data on a separate port.
+Compare the diff (`jj --ignore-working-copy`) and the implementer's reported check results against the acceptance criteria. If testing services, use a copy of real data on a separate port.
 
-Send all requested changes together with both actual and expected behavior, using `rex send` and `rex send-key` at the implementer's prompt if direct messaging is unavailable. Re-review once fixes are in place.
+Post answers and all requested changes to the same toi note. For fixes, describe actual and expected behavior together. Prompt the implementer to read the update, using `rex send` and `rex send-key` at the implementer's prompt if direct messaging is unavailable. Re-review once fixes are in place.
 
 ## Report and Delivery
 
-If a PR is in scope, push the reviewed changes, open or update the PR, verify the final PR diff, and share the link.
+If a PR is in scope, proceed only after the required checks pass and the acceptance criteria are met: push the reviewed changes, open or update the PR, verify the final PR diff, and share the link.
 
 Summarize what the implementer built, and ask for approval before high-impact steps such as merging or switching live services.
