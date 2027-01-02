@@ -125,7 +125,21 @@ fi
 # npm auth token for GitHub Packages
 # ------------------------------
 # Not GITHUB_TOKEN: gh refuses `gh auth switch` while that is in the environment.
-export NPM_AUTH_TOKEN=$(gh auth token)
+__with_npm_auth() {
+  local -x NPM_AUTH_TOKEN="${NPM_AUTH_TOKEN:-}"
+  if [[ -z "$NPM_AUTH_TOKEN" ]] && (( $+commands[gh] )); then
+    NPM_AUTH_TOKEN=$(gh auth token 2>/dev/null) || NPM_AUTH_TOKEN=''
+  fi
+  command "$@"
+}
+
+npm()  { __with_npm_auth npm "$@"; }
+npx()  { __with_npm_auth npx "$@"; }
+pnpm() { __with_npm_auth pnpm "$@"; }
+pnpx() { __with_npm_auth pnpx "$@"; }
+yarn() { __with_npm_auth yarn "$@"; }
+bun()  { __with_npm_auth bun "$@"; }
+bunx() { __with_npm_auth bunx "$@"; }
 
 # ------------------------------
 # 1Password CLI
@@ -151,18 +165,18 @@ __op_service_account_token() {
   print -r -- "$sa_token"
 }
 
-__setup_esa_token() {
+op-read-service-account() {
   emulate -L zsh
-  [[ -z "$ESA_ACCESS_TOKEN" ]] || return 0
-  command -v op >/dev/null || return 0
+  if (( $# != 1 )) || [[ "$1" != op://* ]]; then
+    print -u2 'usage: op-read-service-account op://vault/item/field'
+    return 2
+  fi
 
-  local sa_token esa_token
-  sa_token=$(__op_service_account_token) || return 0
-  [[ -n "$sa_token" ]] || return 0
-  esa_token=$(OP_SERVICE_ACCOUNT_TOKEN="$sa_token" op read "op://Development/lxkljmij54su7xc5slk3q3sniy/password") || return 0
-  [[ -n "$esa_token" ]] && export ESA_ACCESS_TOKEN="$esa_token"
+  local sa_token
+  sa_token=$(__op_service_account_token) || return 1
+  [[ -n "$sa_token" ]] || return 1
+  OP_SERVICE_ACCOUNT_TOKEN="$sa_token" command op read "$1"
 }
-__setup_esa_token 2>/dev/null || true
 
 # ------------------------------
 # Misc
