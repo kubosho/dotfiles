@@ -8,8 +8,7 @@ Agent skills deployed to `~/.agents/skills/` by chezmoi. Each directory holds a 
 
 | Skill | Description |
 | --- | --- |
-| [supervisor](supervisor/SKILL.md) | Supervises another agent in a separate Rex pane and verifies its changes. |
-| [implementer](implementer/SKILL.md) | Implements a task from a toi note, verifies and commits changes, and reports back in the same note. |
+| [supervisor](supervisor/SKILL.md) | Launches the internal [implementer](implementer/SKILL.md) in a separate Rex pane, delegates work via toi and reviews the changes. |
 | [reports](reports/SKILL.md) | Reports the work done across Herdr panes as one Artifact page with a tab per pane, including diagrams and related prompts and replies. Requires `HERDR_ENV=1`. |
 | [decision-list](decision-list/SKILL.md) | Lists what the user has to decide, taken from the recent conversation and from delegated agents' reports, as an Artifact page with a diagram and an answer field per decision. |
 | [task-register](task-register/SKILL.md) | Creates a draft task file in Obsidian's `91_Tasks/Lists` from a description, for work to park instead of doing now. |

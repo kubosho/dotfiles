@@ -1,7 +1,8 @@
 ---
 name: implementer
 description: |
-  Use when acting as the delegated implementer for a supervisor with a toi note UUID (「実装担当として」「委譲された実装」). Not for ordinary coding requests.
+  Internal worker for supervisor. Use only when supervisor explicitly launches you with a toi note UUID. Never select this skill for standalone requests.
+disable-model-invocation: true
 argument-hint: "<toi-note-uuid>"
 ---
 

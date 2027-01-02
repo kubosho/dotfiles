@@ -8,8 +8,7 @@ chezmoi で `~/.agents/skills/` に配置するエージェント用の skill。
 
 | Skill | 説明 |
 | --- | --- |
-| [supervisor](supervisor/SKILL.md) | Rex の別ペインで実装を担当するエージェントを監督し、変更内容を検証する。 |
-| [implementer](implementer/SKILL.md) | toi のノートで依頼された実装を行い、検証してコミットし、同じノートに結果を報告する。 |
+| [supervisor](supervisor/SKILL.md) | Rex の別ペインで内部用の [implementer](implementer/SKILL.md) を起動し、toi で実装を依頼して、変更内容をレビューする。 |
 | [reports](reports/SKILL.md) | Herdr の各ペインで行った作業を、ペインごとのタブを持つ1つの Artifact ページにまとめる。図、関連するプロンプトと返答、そのペインへフォーカスを移すボタンを含む。`HERDR_ENV=1` が必要。 |
 | [decision-list](decision-list/SKILL.md) | 直近の会話や委譲先エージェントの報告から、ユーザーが判断すべき事項を抜き出し、判断ごとに図と回答欄を持つ Artifact ページにする。 |
 | [task-register](task-register/SKILL.md) | 説明文から、Obsidian の `91_Tasks/Lists` にタスクファイルの下書きを作る。今すぐ着手せず記録しておきたい作業に使う。 |
