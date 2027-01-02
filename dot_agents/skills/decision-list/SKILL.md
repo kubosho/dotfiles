@@ -28,7 +28,7 @@ If the report is not in the conversation and the user points at a file or a pane
 ## Exclusions
 
 - Approvals that must be given elsewhere. An answer on this page cannot substitute for them.
-- Work that can proceed without a user decision. Under `supervise-implementation`, the implementer runs relevant checks and the supervisor handles final verification, pushes and PRs.
+- Work that can proceed without a user decision. Under `supervisor`, the implementer runs relevant checks and the supervisor handles final verification, pushes and PRs.
 - Decisions the user has already made in this conversation. Do not reopen them
 - Choices that follow the project's conventions or the rules in effect, where asking would only add noise
 
