@@ -125,7 +125,21 @@ fi
 # npm auth token for GitHub Packages
 # ------------------------------
 # Not GITHUB_TOKEN: gh refuses `gh auth switch` while that is in the environment.
-export NPM_AUTH_TOKEN=$(gh auth token)
+__with_npm_auth() {
+  local -x NPM_AUTH_TOKEN="${NPM_AUTH_TOKEN:-}"
+  if [[ -z "$NPM_AUTH_TOKEN" ]] && (( $+commands[gh] )); then
+    NPM_AUTH_TOKEN=$(gh auth token 2>/dev/null) || NPM_AUTH_TOKEN=''
+  fi
+  command "$@"
+}
+
+npm()  { __with_npm_auth npm "$@"; }
+npx()  { __with_npm_auth npx "$@"; }
+pnpm() { __with_npm_auth pnpm "$@"; }
+pnpx() { __with_npm_auth pnpx "$@"; }
+yarn() { __with_npm_auth yarn "$@"; }
+bun()  { __with_npm_auth bun "$@"; }
+bunx() { __with_npm_auth bunx "$@"; }
 
 # ------------------------------
 # 1Password CLI
