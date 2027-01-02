@@ -159,7 +159,7 @@ __setup_esa_token() {
   local sa_token esa_token
   sa_token=$(__op_service_account_token) || return 0
   [[ -n "$sa_token" ]] || return 0
-  esa_token=$(OP_SERVICE_ACCOUNT_TOKEN="$sa_token" op read "op://Development/ESA_ACCESS_TOKEN/password") || return 0
+  esa_token=$(OP_SERVICE_ACCOUNT_TOKEN="$sa_token" op read "op://Development/lxkljmij54su7xc5slk3q3sniy/password") || return 0
   [[ -n "$esa_token" ]] && export ESA_ACCESS_TOKEN="$esa_token"
 }
 __setup_esa_token 2>/dev/null || true
