@@ -132,6 +132,38 @@ export NPM_AUTH_TOKEN=$(gh auth token)
 # ------------------------------
 export OP_BIOMETRIC_UNLOCK_ENABLED=true
 
+# Cache only the service account credential to avoid repeated biometric prompts.
+__op_service_account_token() {
+  local cache="$XDG_CACHE_HOME/op-sa-token" sa_token tmp
+  local -A info
+  if [[ -f "$cache" && -O "$cache" && ! -L "$cache" ]] &&
+      zmodload -F zsh/stat b:zstat && zstat -H info "$cache" &&
+      (( $(date +%s) - info[mtime] < 28800 )); then
+    cat "$cache"
+    return
+  fi
+
+  sa_token=$(op read "op://Development/yaftsrqjifcjeoyertvtwqm2yy/credential") || return 1
+  [[ -n "$sa_token" ]] || return 1
+  if mkdir -p "$XDG_CACHE_HOME" && tmp=$(mktemp "$cache.XXXXXXXX"); then
+    print -r -- "$sa_token" > "$tmp" && mv -f "$tmp" "$cache" || rm -f "$tmp"
+  fi
+  print -r -- "$sa_token"
+}
+
+__setup_esa_token() {
+  emulate -L zsh
+  [[ -z "$ESA_ACCESS_TOKEN" ]] || return 0
+  command -v op >/dev/null || return 0
+
+  local sa_token esa_token
+  sa_token=$(__op_service_account_token) || return 0
+  [[ -n "$sa_token" ]] || return 0
+  esa_token=$(OP_SERVICE_ACCOUNT_TOKEN="$sa_token" op read "op://Development/lxkljmij54su7xc5slk3q3sniy/password") || return 0
+  [[ -n "$esa_token" ]] && export ESA_ACCESS_TOKEN="$esa_token"
+}
+__setup_esa_token 2>/dev/null || true
+
 # ------------------------------
 # Misc
 # ------------------------------

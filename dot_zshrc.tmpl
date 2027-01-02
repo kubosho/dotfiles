@@ -32,29 +32,6 @@ setopt correct
 
 SPROMPT="もしかして %B%r%b かな？ [%{${fg[green]}%}そう(y)%{${reset_color}%},%{${fg[red]}%}違うよ(n)%{${reset_color}%},%{${fg[blue]}%}やーめた(a)%{${reset_color}%},%{${fg[cyan]}%}直すね(e)%{${reset_color}%}]: "
 
-# 1Password treats each new shell session as a fresh biometric session, so a
-# personal-account op read re-prompts on every new terminal/agent invocation
-# even within minutes. Route through the "Service Account Auth Token: CLI
-# automation" item's Service Account token instead, which reads without a
-# biometric prompt. The token itself is cached in /private/tmp (mode 600,
-# 8h TTL) so it survives across shell sessions until 1Password's own lock
-# state or the TTL catches up with it.
-__op_service_account_token() {
-  local cache="/private/tmp/.op-sa-token-$UID"
-  local ttl=28800 # 8 hours
-
-  if [[ -f "$cache" ]]; then
-    local age=$(( $(date +%s) - $(stat -f %m "$cache" 2>/dev/null || echo 0) ))
-    (( age < ttl )) && { cat "$cache"; return }
-  fi
-
-  local sa_token
-  sa_token=$(op read "op://Development/yaftsrqjifcjeoyertvtwqm2yy/credential") || return
-  [[ -n "$sa_token" ]] || return
-  ( umask 077; print -r -- "$sa_token" > "$cache" )
-  print -r -- "$sa_token"
-}
-
 # Aliases
 alias c="cursor"
 alias e="code"
