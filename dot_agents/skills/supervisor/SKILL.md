@@ -65,12 +65,12 @@ Capture the new pane once to confirm startup, model, and effort level. Never ans
 
 Monitor progress: if idle notifications are available, subscribe at launch and renew one-shot subscriptions after each message while work remains. Otherwise, check the note periodically and inspect the pane when progress is unclear; note posts do not trigger notifications. When the agent stops, check for questions before assuming it finished.
 
-Review the diff with `jj --ignore-working-copy` against the acceptance criteria. If testing services, use a copy of real data on a separate port.
+Compare the diff (`jj --ignore-working-copy`) and the implementer's reported check results against the acceptance criteria. If testing services, use a copy of real data on a separate port.
 
 Post answers and all requested changes to the same toi note. For fixes, describe actual and expected behavior together. Prompt the implementer to read the update, using `rex send` and `rex send-key` at the implementer's prompt if direct messaging is unavailable. Re-review once fixes are in place.
 
 ## Report and Delivery
 
-If a PR is in scope, push the reviewed changes, open or update the PR, verify the final PR diff, and share the link.
+If a PR is in scope, proceed only after the required checks pass and the acceptance criteria are met: push the reviewed changes, open or update the PR, verify the final PR diff, and share the link.
 
 Summarize what the implementer built, and ask for approval before high-impact steps such as merging or switching live services.

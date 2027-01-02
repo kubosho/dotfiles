@@ -18,4 +18,4 @@ Post that you are starting. Work in the assigned workspace, follow repository co
 
 Commit only your changes. Post the summary, commit ID, commands and results, including failures, skipped checks and reasons. Notify the supervisor when ready for review. For requested fixes, repeat the same verification, commit and reporting steps.
 
-Leave pushes and PR creation or updates to the supervisor. Never merge, switch services or modify live environments.
+Even when the repository requires a PR, leave pushes and PR creation or updates to the supervisor. Never merge, switch services or modify live environments.
